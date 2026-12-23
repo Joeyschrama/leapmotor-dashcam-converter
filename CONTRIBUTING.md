@@ -4,12 +4,12 @@ Thanks for helping! The most useful thing you can do is **test the tool with you
 
 ## Report your car model
 
-Open a [model report](https://github.com/Creativesz/leapmotor-dashcam-converter/issues/new?template=model_report.yml) and say which model you have, whether it worked, and what the files look like. This helps every owner of that model.
+Open a [model report](https://github.com/Joeyschrama/leapmotor-dashcam-converter/issues/new?template=model_report.yml) and say which model you have, whether it worked, and what the files look like. This helps every owner of that model.
 
 ## Other ways to help
 
-- **Found a bug?** Open a [bug report](https://github.com/Creativesz/leapmotor-dashcam-converter/issues/new?template=bug_report.yml). Please include your browser and device.
-- **Have an idea?** Open a [feature request](https://github.com/Creativesz/leapmotor-dashcam-converter/issues/new?template=feature_request.yml), or start a conversation in [Discussions](https://github.com/Creativesz/leapmotor-dashcam-converter/discussions).
+- **Found a bug?** Open a [bug report](https://github.com/Joeyschrama/leapmotor-dashcam-converter/issues/new?template=bug_report.yml). Please include your browser and device.
+- **Have an idea?** Open a [feature request](https://github.com/Joeyschrama/leapmotor-dashcam-converter/issues/new?template=feature_request.yml), or start a conversation in [Discussions](https://github.com/Joeyschrama/leapmotor-dashcam-converter/discussions).
 - **Translations, wording, docs:** pull requests are welcome.
 
 > [!IMPORTANT]

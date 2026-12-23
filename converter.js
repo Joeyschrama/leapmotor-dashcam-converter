@@ -326,6 +326,15 @@
     return true;
   }
 
+  // Start time in seconds of every frame, on the same timeline as mux.
+  function frameTimes(clips) { return timestamps(clips.flatMap((c) => c.aus)).pts.map((p) => p / TIMESCALE); }
+  function frameAt(times, sec) { let i = 0; while (i + 1 < times.length && times[i + 1] <= sec + 1e-4) i++; return i; }
+  // Where to seek for the previous (dir -1) or next (1) frame: the middle of it, so rounding can't show its neighbour.
+  function stepTime(times, sec, dir) {
+    const i = Math.min(Math.max(frameAt(times, sec) + dir, 0), times.length - 1);
+    return (times[i] + (times[i + 1] ?? times[i] + 1 / FALLBACK_FPS)) / 2;
+  }
+
   // Keeps output time fromSec..toSec of clips (same timeline as mux). A video can only start on a
   // keyframe, so the cut starts at the last keyframe at or before fromSec (at most ~1 s earlier).
   // Returns new clips; the originals are not changed.
@@ -355,7 +364,7 @@
 
   function convert(bytes) { const clip = parse(bytes); pack(bytes, clip); return mux([clip]); }
 
-  const api = { convert, parse, pack, mux, trim, parseSPS, seiTimeUs, cropSPS, crop, QUADRANTS };
+  const api = { convert, parse, pack, mux, trim, frameTimes, frameAt, stepTime, parseSPS, seiTimeUs, cropSPS, crop, QUADRANTS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LeapDashcam = api;
 })(this);

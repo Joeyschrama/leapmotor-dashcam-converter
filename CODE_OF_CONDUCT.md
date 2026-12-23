@@ -23,7 +23,7 @@ We want everyone to be able to take part in this project without harassment, wha
 
 Maintainers may remove, edit or reject comments, issues and code that don't follow this Code of Conduct, and may block people who repeatedly or seriously break it.
 
-To report a problem, open a [private security advisory](https://github.com/Creativesz/leapmotor-dashcam-converter/security/advisories/new) (only maintainers can see it) or, for something that isn't sensitive, an issue. All reports are handled fairly and respectfully.
+To report a problem, open a [private security advisory](https://github.com/Joeyschrama/leapmotor-dashcam-converter/security/advisories/new) (only maintainers can see it) or, for something that isn't sensitive, an issue. All reports are handled fairly and respectfully.
 
 ## Attribution
 

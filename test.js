@@ -140,3 +140,14 @@ for (const f of inputs) {
   assert.strictEqual(a[a.length - 1].ts, carTime(a[a.length - 1]), 'last frame keeps the car time');
 }
 console.log('OK even frame times');
+
+// Frame stepping: from any moment, "next" and "previous" land inside the neighbouring frame, also across clips.
+const { frameTimes, frameAt, stepTime } = require('./converter.js');
+const times = frameTimes(inputs.slice(0, 2).map((f) => parse(read(f))));
+for (let i = 1; i < times.length - 1; i++) {
+  assert.strictEqual(frameAt(times, stepTime(times, times[i], 1)), i + 1);
+  assert.strictEqual(frameAt(times, stepTime(times, times[i], -1)), i - 1);
+}
+assert.strictEqual(frameAt(times, stepTime(times, 0, -1)), 0, 'stays at the first frame');
+assert.strictEqual(frameAt(times, stepTime(times, 1e9, 1)), times.length - 1, 'stays at the last frame');
+console.log('OK frame steps');

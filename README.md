@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://creativesz.github.io/leapmotor-dashcam-converter/"><b>▶&nbsp; Open the converter</b></a>
+  <a href="https://joeyschrama.github.io/leapmotor-dashcam-converter/"><b>▶&nbsp; Open the converter</b></a>
 </p>
 
 <p align="center">
@@ -17,13 +17,13 @@
 </p>
 
 <p align="center">
-  <img src="docs/options.jpg" alt="The converter in a light and a dark browser window, each with its options box highlighted. Light: Lossless mode with Camera set to Front, plus File names and Time format. Dark: Edit mode with all four cameras ticked, date and VIN hidden and the options applied, plus File names and Time format. Below are one merged trip and the clip list." width="860">
+  <img src="docs/overview.jpg" alt="The converter in a light and a dark browser window. Light: the small drop zone, one line with the current options, a merged trip and the list of clips. Dark: the preview of a trip with the date and VIN blacked out, and below it the trim slider and the buttons to step per frame, save a photo and save the trimmed video. The picture in the preview is an illustration." width="860">
 </p>
 
 ---
 
 > [!NOTE]
-> **Help wanted:** this tool was built and tested with a **Leapmotor B05**. Do you drive a C10, C11, C16, T03, B10 or another model? [Try it and tell us how it went](https://github.com/Creativesz/leapmotor-dashcam-converter/issues/new?template=model_report.yml). It takes a minute and helps every owner of that model.
+> **Help wanted:** this tool was built and tested with a **Leapmotor B05**. Do you drive a C10, C11, C16, T03, B10 or another model? [Try it and tell us how it went](https://github.com/Joeyschrama/leapmotor-dashcam-converter/issues/new?template=model_report.yml). It takes a minute and helps every owner of that model.
 
 ## Contents
 
@@ -55,7 +55,9 @@
 | 🚗 **Trips** | Clips recorded back to back are merged into one video per trip. |
 | 🗂️ **Tidy list** | Clips are always sorted by recording time, also when you add more later. Remove the ones you don't need. |
 | 👀 **Preview** | Watch any clip or trip in the page before saving it, and see when it was recorded. |
-| ✂️ **Trim** | Save only the part you need, still lossless. |
+| ✂️ **Trim** | Drag two handles to save only the part you need, still lossless. |
+| 📷 **Photos** | Step to the exact frame and save it as a picture, of one camera or all of them. Handy for a number plate or an insurance claim. |
+| 📤 **Share** | On phones and tablets: send a smaller copy straight to a chat app. |
 | 📱 **Any device** | Computer, phone or tablet. Dates appear in your device's own format. |
 | 🌍 **12 languages** | English, Nederlands, Deutsch, Français, Español, Italiano, Português, Polski, Svenska, Dansk, Türkçe and 简体中文. Follows your device, or pick one at the top right. |
 | 🌗 **Light and dark mode** | Follows your device, or switch with the button at the top right. |
@@ -63,8 +65,8 @@
 ## How to use
 
 1. **Get the files.** Take the USB stick out of the car and plug it into your computer. Most phones and tablets with USB-C can read it directly.
-2. **Open the converter:** <https://creativesz.github.io/leapmotor-dashcam-converter/>
-3. **Add the `.h264` files.** Drag them onto the page, or click (tap) the box to choose them. You can add more files later; the list is always sorted by recording time.
+2. **Open the converter:** <https://joeyschrama.github.io/leapmotor-dashcam-converter/>
+3. **Add the `.h264` files.** Drag files or a whole folder anywhere onto the page, or use **Choose files** or **Choose folder**. Subfolders are searched too, and other files are skipped. (On phones and tablets you choose files.) You can add more files later; the list is always sorted by recording time.
 4. **Wait for the check.** Each clip gets a ✓ with its recording date and length. Clips that belong together appear under **Trips**, with a bar showing each clip of the trip.
 5. **Save** a trip, a single clip, or everything at once (see [Buttons](#buttons)).
 
@@ -73,7 +75,7 @@
 
 ## Lossless and Edit
 
-Above the list you choose how videos are saved. Your choice is remembered.
+In the options box you choose how videos are saved. Your choice is remembered. Once you have added clips, the box sits below the list; the line above the list shows what is chosen now, and its **Options** button takes you there.
 
 **Lossless** *(default)*: the video is repackaged without touching the picture. Instant, same quality.
 
@@ -85,7 +87,7 @@ Above the list you choose how videos are saved. Your choice is remembered.
 - **Save each camera as a separate file:** one video per ticked camera, named for example `… front.mp4`.
 - **Hide:** Speed (front camera), Date and time (rear camera), VIN (right camera). Each is covered with a black box; the original pixels are not in the file. **Hiding the date also removes the recording date from the file and from the file names**, which become `video 1.mp4`, `trip 1.mp4` and so on.
 
-Tick the options, then click **Apply**: next to the button you see whether your changes are in use. The preview in Edit mode shows the original video with black boxes where the saved video will be black.
+Options apply right away, to everything you save from then on. The preview in Edit mode shows the original video with black boxes where the saved video will be black.
 
 Edit needs a browser that can encode video (WebCodecs). See [Supported browsers](#supported-browsers-and-devices).
 
@@ -93,25 +95,29 @@ Edit needs a browser that can encode video (WebCodecs). See [Supported browsers]
 
 | Button | What it does |
 |---|---|
-| **Preview** | Plays the clip or trip in the page, with the [trim](#trimming) controls below it. Use **✕ Close preview** to close it. |
+| **Preview** | Plays the clip or trip in the page, with the [trim and photo](#trimming-and-photos) controls below it. Use **✕ Close preview** to close it. |
 | **Download** | Saves the `.mp4` to your Downloads folder. |
 | **Save as…** | Lets you pick the folder and file name yourself. With separate camera files you pick a folder.¹ |
+| **Share** | Makes a smaller copy (about 40 MB instead of 95 for a 3-minute clip) with the chosen cameras and hidden details, and opens the share sheet of your phone or tablet. If preparing takes long, the button asks for a second tap. Where the browser can't re-encode video, the full-size video is shared.³ |
 | **Download all** | Downloads every clip as a separate `.mp4`. Your browser may ask once to allow multiple downloads. |
 | **Save all to folder…** | Pick one folder; every clip is saved there. Existing files are never overwritten: a new copy gets ` (2)` added to its name.¹ |
 | 🗑 **Remove** | Takes a clip off the list; trips update right away. Only the list in the page changes: the file on your USB stick or computer is not touched. |
 | **Remove all** | Clears the whole list, to start over with other files. |
 
-¹ Only in Chrome and Edge on a computer. Other browsers don't support choosing a location, so these buttons are hidden there.
+¹ Only in Chrome and Edge on a computer. Other browsers don't support choosing a location, so these buttons are hidden there.<br>
+³ Only on phones and tablets.
 
-### Trimming
+### Trimming and photos
 
 Under the preview, you can save just a part of the clip or trip:
 
-1. Play or scrub to where the part should begin and click **Set start**.
-2. Go to where it should end and click **Set end**.
-3. Click **Download trimmed** (or **Save trimmed as…**¹).
+1. Drag the left handle to where the part should begin and the right one to where it should end. The video follows along. Or play to a moment and click **Set start** or **Set end**.
+2. Use ⏮ and ⏭ to go one frame back or forward.
+3. Click **Download trimmed** (or **Save trimmed as…**¹, or **Share trimmed**³).
 
 In Lossless mode the video is cut without re-encoding, so the quality stays the same; in Edit mode only the chosen part is re-encoded. A video can only begin on a keyframe (about one per second), so the trimmed video may start up to a second before the point you chose. Trimmed files get `_trim` added to the original name, or, with date and time names, the start and end time of the part, for example `2026-01-01 12-03-00 to 12-04-30.mp4`.
+
+**Save photo** saves the frame you see as a `.png`. Choose one camera or all of them next to the button. In Edit mode, the parts you hide are black in the photo too. The photo is named after the video plus the position, for example `2026-01-01_120000Z+0100_0172_0-12.4.png`, or, with date and time names, after the moment itself: `2026-01-01 12-00-12.png`.
 
 ## Settings
 
@@ -147,7 +153,7 @@ File names always stay in English and numbers, whatever language you choose, so 
 | **B10** | ❓ Not tested yet |
 | **C11, C16, T03, other models** | ❓ Not tested yet |
 
-Leapmotor stores the dashcam as raw `.h264` files on the USB stick, so other models most likely work too. Please [send a model report](https://github.com/Creativesz/leapmotor-dashcam-converter/issues/new?template=model_report.yml) (works or not) and this table will be updated.
+Leapmotor stores the dashcam as raw `.h264` files on the USB stick, so other models most likely work too. Please [send a model report](https://github.com/Joeyschrama/leapmotor-dashcam-converter/issues/new?template=model_report.yml) (works or not) and this table will be updated.
 
 ## Supported browsers and devices
 
@@ -161,7 +167,7 @@ Leapmotor stores the dashcam as raw `.h264` files on the USB stick, so other mod
 
 ² Should work in recent versions, but only Chrome on Windows has been tested. Where it isn't available, the Edit option is greyed out.
 
-A recent browser version is needed. Most testing was done in Chrome on Windows; on phones and tablets the layout was only checked at phone size. If something doesn't work on your device, please [open an issue](https://github.com/Creativesz/leapmotor-dashcam-converter/issues).
+A recent browser version is needed. Most testing was done in Chrome on Windows; on phones and tablets the layout was only checked at phone size. If something doesn't work on your device, please [open an issue](https://github.com/Joeyschrama/leapmotor-dashcam-converter/issues).
 
 ## Privacy
 
@@ -180,7 +186,13 @@ Sometimes, but raw H.264 has no timing information in a container: many players 
 <details>
 <summary><b>"No .h264 files found"</b></summary>
 
-Choose the video files themselves, not the folder they're in. On the USB stick, open the dashcam folder and select the `.h264` files (Ctrl+A / Cmd+A selects them all).
+The files or the folder you chose contain no `.h264` files. On the USB stick, choose the dashcam folder, or open it and select the `.h264` files (Ctrl+A / Cmd+A selects them all).
+</details>
+
+<details>
+<summary><b>My browser asks to "upload" the folder</b></summary>
+
+Firefox and Safari use that word for every folder you give to a web page. Nothing is uploaded: the page only reads the files on your own device, and it is [blocked from using the network](#privacy).
 </details>
 
 <details>
@@ -245,13 +257,13 @@ To run the self-check (Node.js 18 or newer):
 node test.js path/to/*.h264
 ```
 
-`node test-lang.js` checks the translations (no files needed). `node test.js` converts every file, checks that the fast and the basic conversion produce identical frames, merges all files into one trip, checks trimming across clips, the >4 GB file layout, the single-camera crop, and the Edit mode layouts and black boxes. Re-encoding itself only runs in a browser and is checked by hand.
+`node test-lang.js` checks the translations (no files needed). `node test.js` converts every file, checks that the fast and the basic conversion produce identical frames, merges all files into one trip, checks trimming across clips, stepping per frame, the >4 GB file layout, the single-camera crop, and the Edit mode layouts and black boxes. Re-encoding itself only runs in a browser and is checked by hand.
 
 To try the page locally, open `index.html` in your browser. No server is needed.
 
 ## Contributing
 
-Bug reports, model reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md), and [Discussions](https://github.com/Creativesz/leapmotor-dashcam-converter/discussions) for questions and ideas. To report a security problem, see [SECURITY.md](SECURITY.md).
+Bug reports, model reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md), and [Discussions](https://github.com/Joeyschrama/leapmotor-dashcam-converter/discussions) for questions and ideas. To report a security problem, see [SECURITY.md](SECURITY.md).
 
 If the tool helped you, a ⭐ on GitHub helps other Leapmotor owners find it.
 

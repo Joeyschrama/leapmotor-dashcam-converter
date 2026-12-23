@@ -19,6 +19,10 @@ const ICON = {
   check: svg('<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>', 20),
   error: svg('<circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3v.01"/>', 20),
   wait: svg('<circle cx="12" cy="12" r="9" stroke-dasharray="3 4"/>', 20),
+  share: svg('<path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M6 11H5v9h14v-9h-1"/>'),
+  camera: svg('<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>'),
+  prev: svg('<path d="M17 6v12l-9-6zM6 6v12"/>'),
+  next: svg('<path d="M7 6v12l9-6zM18 6v12"/>'),
   spin: '<svg class="spin" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/></svg>',
   spinSmall: '<svg class="spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/></svg>',
   sun: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', 18),
@@ -48,6 +52,10 @@ paintThemeBtn();
 // --- Settings (file names, time format) ---
 const canSaveAs = 'showSaveFilePicker' in window; // Chrome/Edge on desktop
 $('saveAll').hidden = !canSaveAs;
+// Share sheet (WhatsApp, Photos, …) on phones and tablets.
+const canShare = matchMedia('(hover: none)').matches && !!navigator.canShare
+  && navigator.canShare({ files: [new File([''], 'a.mp4', { type: 'video/mp4' })] });
+$('shareNote').hidden = !canShare;
 const settings = { names: 'original', clock: 'auto' };
 try {
   const stored = JSON.parse(localStorage.getItem('settings') || '{}');
@@ -92,6 +100,8 @@ try {
 const modeRadios = [...document.querySelectorAll('input[name="mode"]')];
 const camBoxes = [...$('opt-cams').querySelectorAll('input')];
 const camRadios = [...$('opt-cam').querySelectorAll('input')];
+const hideKeys = Object.keys(opts.hide);
+let canEncode = false;
 function paintOpts() {
   for (const r of modeRadios) r.checked = r.value === opts.mode;
   $('losslessOpts').hidden = opts.mode !== 'lossless';
@@ -101,34 +111,47 @@ function paintOpts() {
   for (const b of camBoxes) b.checked = opts.cams.includes(b.value);
   $('opt-separate').checked = opts.separate;
   for (const k of Object.keys(opts.hide)) $('opt-' + k).checked = opts.hide[k];
-  paintApply();
+  paintOptBar();
 }
+// One line above the list: how videos are saved right now.
+function paintOptBar() {
+  const names = (prefix, keys) => keys.map((k) => t(prefix + k)).join(t('list.sep'));
+  const parts = [t('mode.' + opts.mode)];
+  if (opts.mode === 'lossless') parts.push(t('cam.' + opts.cam));
+  else {
+    parts.push(opts.cams.length === CAMS.length ? t('cam.all') : names('cam.', opts.cams));
+    const hidden = hideKeys.filter((k) => opts.hide[k]);
+    if (hidden.length) parts.push(`${t('hide.label')}: ${names('hide.', hidden)}`);
+    if (opts.separate) parts.push(t('files.separate'));
+  }
+  $('optNow').textContent = parts.join(' · ');
+}
+$('optBtn').onclick = () => {
+  $('modeBox').scrollIntoView();
+  modeRadios.find((r) => r.checked).focus({ preventScroll: true });
+};
 function saveOpts() {
   try { localStorage.setItem('edit', JSON.stringify(opts)); } catch (e) { /* private mode */ }
   paintOpts();
   paintMasks();
+  paintPhotoCams();
+  resetShare(); // a prepared video was made with the old options
 }
 // A changed mode or camera changes the previewed video itself, so the preview closes.
 for (const r of modeRadios) r.addEventListener('change', () => { opts.mode = r.value; closePreview(); saveOpts(); });
 for (const r of camRadios) r.addEventListener('change', () => { opts.cam = r.value; closePreview(); saveOpts(); });
-// Edit options are a draft until Apply: the checkboxes show the draft, saving uses the applied options.
-const hideKeys = Object.keys(opts.hide);
-const draft = () => ({
-  cams: CAMS.filter((x) => camBoxes.find((y) => y.value === x).checked),
-  separate: $('opt-separate').checked,
-  hide: Object.fromEntries(hideKeys.map((k) => [k, $('opt-' + k).checked])),
-});
-function paintApply() {
-  const dirty = JSON.stringify(draft()) !== JSON.stringify({ cams: opts.cams, separate: opts.separate, hide: opts.hide });
-  $('applyBtn').disabled = !dirty;
-  $('applyState').className = dirty ? 'todo' : 'ok';
-  $('applyState').textContent = t(dirty ? 'apply.todo' : 'apply.ok');
+for (const b of camBoxes) {
+  b.addEventListener('change', () => {
+    if (!camBoxes.some((y) => y.checked)) b.checked = true; // at least one camera
+    opts.cams = CAMS.filter((x) => camBoxes.find((y) => y.value === x).checked);
+    saveOpts();
+  });
 }
-for (const b of camBoxes) b.addEventListener('change', () => { if (!camBoxes.some((y) => y.checked)) b.checked = true; paintApply(); }); // at least one camera
-for (const id of ['opt-separate', ...hideKeys.map((k) => 'opt-' + k)]) $(id).addEventListener('change', paintApply);
-$('applyBtn').addEventListener('click', () => { Object.assign(opts, draft()); saveOpts(); });
+$('opt-separate').addEventListener('change', (e) => { opts.separate = e.target.checked; saveOpts(); });
+for (const k of hideKeys) $('opt-' + k).addEventListener('change', (e) => { opts.hide[k] = e.target.checked; saveOpts(); });
 paintOpts();
 LeapEncoder.supported().then((ok) => {
+  canEncode = ok;
   if (ok) return;
   $('modeEdit').disabled = true;
   $('editUnsupported').hidden = false;
@@ -181,28 +204,36 @@ function setRow(li, { state, title, sub, len = '' }) {
   li.querySelector('.len').textContent = len;
 }
 
+// A button that can always go back to its normal look and action with idle(). iconOnly: the text becomes the tooltip.
+function makeBtn(act, key, icon, fn, iconOnly = false) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = iconOnly ? 'btn btn-icon' : 'btn';
+  btn.dataset.act = act;
+  btn.key = key;
+  btn.idle = () => {
+    btn.innerHTML = icon + (iconOnly ? '' : '<span></span>');
+    btn.onclick = fn;
+    btn.classList.remove('btn-primary');
+    if (iconOnly) { btn.title = t(key); btn.setAttribute('aria-label', t(key)); } else setLabel(btn, key);
+  };
+  if (iconOnly) btn.dataset.i18nAttr = `aria-label:${key};title:${key}`;
+  btn.idle();
+  return btn;
+}
+function setLabel(btn, key) { btn.lastChild.dataset.i18n = key; btn.lastChild.textContent = t(key); }
+
 // getName is called at click time, so a changed setting applies right away.
 function addButtons(li, files, getName) {
   const actions = [['preview', 'btn.preview', ICON.play, preview], ['download', 'btn.download', ICON.download, download]];
   if (canSaveAs) actions.push(['saveas', 'btn.saveAs', ICON.folder, saveAs]);
-  const box = li.querySelector('.actions');
-  box.replaceChildren();
-  for (const [act, key, icon, fn] of actions) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'btn';
-    btn.dataset.act = act;
-    btn.innerHTML = icon + '<span></span>';
-    btn.lastChild.dataset.i18n = key;
-    btn.lastChild.textContent = t(key);
-    btn.onclick = () => fn(files, getName(), li, act, getName);
-    box.appendChild(btn);
-  }
+  if (canShare) actions.push(['share', 'btn.share', ICON.share, share]);
+  li.querySelector('.actions').replaceChildren(...actions.map(([act, key, icon, fn]) => makeBtn(act, key, icon, () => fn(files, getName(), li, act, getName))));
   labelButtons(li);
 }
 function labelButtons(li) {
   const title = li.querySelector('.title').textContent;
-  for (const b of li.querySelectorAll('.actions .btn')) b.setAttribute('aria-label', `${b.lastChild.textContent} ${title}`);
+  for (const b of li.querySelectorAll('.actions .btn')) b.setAttribute('aria-label', `${t(b.key)} ${title}`);
 }
 
 function showClip(item) {
@@ -226,24 +257,38 @@ function paintSummary() {
   summary.textContent = t('clips.summary', { count: t('clips.count', { n: items.length }), parts: parts.join(t('list.sep')) });
 }
 
+let saving = false; // Download all / Save all is running
 function refresh() {
   const done = items.filter((i) => i.state === 'ok').length;
   const failed = items.filter((i) => i.state === 'err').length;
   const busy = items.length - done - failed;
   paintSummary();
-  $('filesBox').hidden = !items.length;
-  allBtn.disabled = $('saveAll').disabled = busy > 0 || done === 0;
+  $('filesBox').hidden = $('optBar').hidden = !items.length;
+  document.body.classList.toggle('has-clips', items.length > 0); // smaller drop zone, so the list is in view
+  allBtn.disabled = $('saveAll').disabled = saving || busy > 0 || done === 0;
   if (!busy) renderTrips();
 }
 
 function rerender() {
   for (const item of items) if (item.state === 'ok') showClip(item);
-  if (items.every((i) => i.state !== 'wait')) renderTrips();
+  paintTrips();
 }
 
 const tripText = (tr) => ({ title: `${tripFmt.format(tr.first / 1000)} – ${timeFmt.format(tr.last / 1000)}`, sub: t('clips.count', { n: tr.count }) });
 
+const tripRows = () => [...trips.children].filter((c) => c !== previewBox);
+function paintTrips() {
+  for (const li of tripRows()) {
+    setRow(li, { state: 'ok', ...tripText(li.trip), len: fmtDur((li.trip.last - li.trip.first) / 1e6) });
+    labelButtons(li);
+  }
+}
+
+let tripsStale = false;
 function renderTrips() {
+  // A trip being saved keeps its row (and its Cancel button); withBusy calls this again afterwards.
+  tripsStale = !!trips.querySelector('[aria-busy]');
+  if (tripsStale) return;
   const timed = items.filter((i) => i.state === 'ok' && i.info.startUs).sort((a, b) => a.info.startUs - b.info.startUs);
   const groups = [];
   let prevEnd = -Infinity;
@@ -252,27 +297,37 @@ function renderTrips() {
     groups[groups.length - 1].push(it);
     prevEnd = endUs(it.info);
   }
-  if (previewBox.closest('#trips')) closePreview();
-  trips.replaceChildren();
-  for (const [n, g] of groups.filter((x) => x.length > 1).entries()) {
-    const first = g[0].info.startUs, last = endUs(g[g.length - 1].info);
-    const li = row();
-    li.trip = { first, last, count: g.length };
-    li.dataset.kind = 'trip';
-    setRow(li, { state: 'ok', ...tripText(li.trip), len: fmtDur((last - first) / 1e6) });
-    const bar = document.createElement('div');
-    bar.className = 'timeline';
-    bar.setAttribute('aria-hidden', 'true');
-    for (const it of g) {
-      const seg = document.createElement('span');
-      seg.style.flexGrow = it.info.durationSec;
-      bar.appendChild(seg);
-    }
-    li.querySelector('.info').appendChild(bar);
-    addButtons(li, g.map((i) => i.file), () => tripName(g, n + 1));
-    trips.appendChild(li);
+  const old = tripRows();
+  const rows = groups.filter((g) => g.length > 1).map((g, n) => {
+    const li = old.find((x) => x.clips.length === g.length && x.clips.every((c, i) => c === g[i])) || tripRow(g);
+    li.n = n + 1;
+    return li;
+  });
+  const owner = previewBox.parentNode === trips ? previewBox.previousElementSibling : null;
+  if (owner && !rows.includes(owner)) closePreview();
+  if (rows.length !== old.length || rows.some((li, i) => li !== old[i])) { // moving rows would pause a playing preview
+    trips.replaceChildren(...rows);
+    if (rows.includes(owner)) owner.after(previewBox);
   }
-  $('tripsBox').hidden = !trips.children.length;
+  $('tripsBox').hidden = !rows.length;
+}
+function tripRow(g) {
+  const li = row();
+  li.clips = g;
+  li.trip = { first: g[0].info.startUs, last: endUs(g[g.length - 1].info), count: g.length };
+  li.dataset.kind = 'trip';
+  setRow(li, { state: 'ok', ...tripText(li.trip), len: fmtDur((li.trip.last - li.trip.first) / 1e6) });
+  const bar = document.createElement('div');
+  bar.className = 'timeline';
+  bar.setAttribute('aria-hidden', 'true');
+  for (const it of g) {
+    const seg = document.createElement('span');
+    seg.style.flexGrow = it.info.durationSec;
+    bar.appendChild(seg);
+  }
+  li.querySelector('.info').appendChild(bar);
+  addButtons(li, g.map((i) => i.file), () => tripName(g, li.n));
+  return li;
 }
 
 function paintRemove(item) {
@@ -280,8 +335,9 @@ function paintRemove(item) {
   item.rm.setAttribute('aria-label', t('btn.removeFile', { name: item.file.name }));
 }
 
+const isVideo = (name) => /\.(h264|264)$/i.test(name);
 function add(files) {
-  const videos = [...files].filter((f) => /\.(h264|264)$/i.test(f.name));
+  const videos = [...files].filter((f) => isVideo(f.name));
   if (!videos.length) {
     alert(t('alert.noFiles'));
     return;
@@ -327,6 +383,7 @@ function sortList() {
 function remove(gone) {
   for (const item of gone) {
     if (previewBox.previousElementSibling === item.li) closePreview();
+    if (item.li.cancel) item.li.cancel(); // its Cancel button disappears with the row
     item.li.remove();
     items.splice(items.indexOf(item), 1);
   }
@@ -398,14 +455,14 @@ let encodeQueue = Promise.resolve(); // one re-encode at a time: each already us
 
 // The videos one click makes, with the options as they are now: [{ blob, suffix, info }].
 // More than one only for "Save each camera as a separate file".
-async function build(files, range, onProgress, signal, o = opts) {
+async function build(files, range, onProgress, signal, o = structuredClone(opts)) {
   const cut = (clips) => (range ? LeapDashcam.trim(clips, range.from, range.to) : clips);
   if (o.mode !== 'edit') {
     const clips = o.cam === 'all' ? await readClips(files) : await readCropped(files, o.cam);
     const out = LeapDashcam.mux(cut(clips));
     return [{ blob: new Blob(out.blobParts, { type: 'video/mp4' }), suffix: o.cam === 'all' ? '' : ' ' + o.cam, info: out.info }];
   }
-  const job = { cams: [...o.cams], separate: o.separate, hide: { ...o.hide } };
+  const job = { cams: o.cams, separate: o.separate, hide: o.hide, maxBps: o.maxBps };
   // Wait for the running encode, but let Cancel end the wait at once. The next job still waits
   // for the running one: release only fires after prev.
   const prev = encodeQueue;
@@ -433,7 +490,8 @@ const suffixNow = (o) => (o.mode === 'edit' ? (o.separate ? ' ' + o.cams[0] : ''
 async function withBusy(li, act, fn, cancellable = false) {
   const btns = li.querySelectorAll('.btn[data-act]');
   const btn = li.querySelector(`.btn[data-act="${act}"]`);
-  const html = btn.innerHTML, click = btn.onclick, ctrl = new AbortController();
+  const ctrl = new AbortController();
+  resetShare();
   btns.forEach((b) => { b.disabled = true; });
   btn.innerHTML = ICON.spinSmall + '<span></span>';
   btn.lastChild.textContent = t('busy.preparing');
@@ -441,7 +499,7 @@ async function withBusy(li, act, fn, cancellable = false) {
   if (cancellable) {
     btn.disabled = false;
     btn.lastChild.textContent = t('busy.cancel');
-    btn.onclick = () => ctrl.abort();
+    btn.onclick = li.cancel = () => ctrl.abort();
   }
   const progress = (f) => { btn.lastChild.textContent = t('busy.cancelPct', { pct: Math.floor(f * 100) }); };
   try {
@@ -450,9 +508,10 @@ async function withBusy(li, act, fn, cancellable = false) {
     if (e.name !== 'AbortError') alert(t('alert.error', { msg: tErr(e.message) })); // AbortError: cancelled, or the save dialog was closed
   } finally {
     btns.forEach((b) => { b.disabled = false; });
-    btn.innerHTML = html;
-    btn.onclick = click;
+    btn.idle();
     btn.removeAttribute('aria-busy');
+    li.cancel = null;
+    if (tripsStale) renderTrips();
   }
   return ctrl.signal.aborted;
 }
@@ -513,18 +572,55 @@ $('saveAll').onclick = async () => {
 
 // dir = null: regular downloads; otherwise write every clip into that folder. Cancelling one stops the rest.
 async function saveAll(dir) {
-  allBtn.disabled = $('saveAll').disabled = true;
-  for (const item of items.filter((i) => i.state === 'ok')) {
-    if (!items.includes(item)) continue; // removed meanwhile
-    const cancelled = await withBusy(item.li, 'download', async (p, s) => {
-      const name = clipName(item); // same options as the build that starts right after
-      const results = await build([item.file], null, p, s);
-      if (dir) await writeAll(dir, results, name);
-      else { await deliver(results, name); await pause(); }
-    }, editing());
-    if (cancelled) break;
-  }
+  saving = true;
   refresh();
+  const o = structuredClone(opts); // changes made meanwhile apply to the next save, not halfway this one
+  const cancellable = editing();
+  const jobs = items.filter((i) => i.state === 'ok').map((item) => ({ item, name: clipName(item) }));
+  try {
+    for (const { item, name } of jobs) {
+      if (!items.includes(item)) continue; // removed meanwhile
+      const cancelled = await withBusy(item.li, 'download', async (p, s) => {
+        const results = await build([item.file], null, p, s, o);
+        if (dir) await writeAll(dir, results, name);
+        else { await deliver(results, name); await pause(); }
+      }, cancellable);
+      if (cancelled && items.includes(item)) break;
+    }
+  } finally {
+    saving = false;
+    refresh();
+  }
+}
+
+// --- Share (phones): a smaller, re-encoded copy where the browser can make one ---
+const SHARE_BPS = 1.5e6; // about 40 MB for a 3-minute clip instead of 95
+function shareOpts() {
+  const o = structuredClone(opts);
+  if (!canEncode) return o; // the original quality then
+  if (o.mode === 'lossless') Object.assign(o, { mode: 'edit', cams: o.cam === 'all' ? [...CAMS] : [o.cam], separate: false, hide: {} });
+  return { ...o, maxBps: SHARE_BPS };
+}
+// A share sheet only opens right after a tap. If preparing took too long, the button asks for a second one.
+let shareReady = null; // the button that is waiting for it
+function resetShare() { if (shareReady) { shareReady.idle(); shareReady = null; } }
+async function share(files, name, li, act, getName, range = null) {
+  const o = shareOpts();
+  let out = null;
+  const cancelled = await withBusy(li, act, async (p, s) => {
+    out = (await build(files, range, p, s, o)).map((r) => new File([r.blob], withSuffix(name, r.suffix), { type: 'video/mp4' }));
+  }, o.mode === 'edit');
+  if (!out || cancelled || !li.isConnected) return;
+  const open = () => navigator.share({ files: out });
+  const failed = (e) => { if (e.name !== 'AbortError') alert(t('alert.error', { msg: e.message })); }; // AbortError: closed by the user
+  try { await open(); } catch (e) {
+    if (e.name !== 'NotAllowedError') { failed(e); return; }
+    resetShare();
+    shareReady = li.querySelector(`.btn[data-act="${act}"]`);
+    setLabel(shareReady, 'btn.shareNow');
+    shareReady.classList.add('btn-primary');
+    shareReady.onclick = () => { resetShare(); open().catch(failed); };
+  }
 }
 
 // --- Preview: one shared player with a close button, shown under the clicked row ---
@@ -557,11 +653,37 @@ let previewSeq = 0;
 // --- Trim: cut the previewed clip or trip, without re-encoding ---
 const trimBar = document.createElement('div');
 trimBar.className = 'trim';
-trimBar.innerHTML = '<span class="trange"></span><div class="tbtns"></div><p class="thint"></p>';
+trimBar.innerHTML = '<div class="tslider"><div class="ttrack"><span class="tsel"></span><span class="tplay"></span></div>'
+  + '<input type="range" class="tfrom" min="0" step="0.1" data-i18n-attr="aria-label:trim.setStart"><input type="range" class="tto" min="0" step="0.1" data-i18n-attr="aria-label:trim.setEnd"></div>'
+  + '<span class="trange"></span><div class="tbtns tmarks"></div><div class="tbtns tphoto"><select data-i18n-attr="aria-label:cam.label"></select></div><div class="tbtns tsave"></div><p class="thint"></p>';
 previewBox.appendChild(trimBar);
-let cur = null; // { files, clips, getName, from, to } of the video in the player; the name is asked at click time
-const rangeEl = trimBar.querySelector('.trange');
-function paintTrim() { LeapI18n.rich(rangeEl, t('trim.range', { from: fmtDur(cur.from), to: fmtDur(cur.to) })); }
+// { files, clips, times, dur, getName, from, to } of the video in the player; the name is asked at click time
+let cur = null;
+const MIN_TRIM = 0.1;
+const rangeEl = trimBar.querySelector('.trange'), fromEl = trimBar.querySelector('.tfrom'), toEl = trimBar.querySelector('.tto');
+const fmtTenth = (sec) => { const x = Math.round(sec * 10); return `${fmtDur(Math.floor(x / 10))}.${x % 10}`; };
+function paintTrim() {
+  const from = fmtTenth(cur.from), to = fmtTenth(cur.to), pct = (s) => (s / cur.dur) * 100 + '%';
+  LeapI18n.rich(rangeEl, t('trim.range', { from, to }));
+  for (const [el, sec, text] of [[fromEl, cur.from, from], [toEl, cur.to, to]]) {
+    el.max = cur.dur;
+    el.value = sec;
+    el.setAttribute('aria-valuetext', text);
+  }
+  fromEl.style.zIndex = cur.from > cur.dur / 2 ? 2 : ''; // both handles at the end: keep this one reachable
+  Object.assign(trimBar.querySelector('.tsel').style, { left: pct(cur.from), width: pct(cur.to - cur.from) });
+  resetShare();
+}
+function paintPlayhead() { if (cur) trimBar.querySelector('.tplay').style.left = Math.min(player.currentTime / cur.dur, 1) * 100 + '%'; }
+for (const ev of ['timeupdate', 'seeking']) player.addEventListener(ev, paintPlayhead);
+function dragTrim(which, sec) {
+  cur[which] = which === 'from' ? Math.max(Math.min(sec, cur.to - MIN_TRIM), 0) : Math.min(Math.max(sec, cur.from + MIN_TRIM), cur.dur);
+  player.pause();
+  player.currentTime = cur[which];
+  paintTrim();
+}
+fromEl.addEventListener('input', () => dragTrim('from', +fromEl.value));
+toEl.addEventListener('input', () => dragTrim('to', +toEl.value));
 // The hint names the two buttons, so it is filled from their labels (also after a language change).
 function paintTrimHint() { LeapI18n.rich(trimBar.querySelector('.thint'), t('trim.hint', { start: t('trim.setStart'), end: t('trim.setEnd') })); }
 function setTrim(which) {
@@ -570,42 +692,72 @@ function setTrim(which) {
   cur[which] = now;
   paintTrim();
 }
+function step(dir) {
+  player.pause();
+  player.currentTime = LeapDashcam.stepTime(cur.times, player.currentTime, dir);
+}
 function trimName() {
   const name = cur.getName();
   if (anon()) return name.replace(/\.mp4$/, '_trim.mp4');
   const info = LeapDashcam.mux(LeapDashcam.trim(cur.clips, cur.from, cur.to)).info;
   return settings.names === 'date' && info.startUs ? spanName(info.startUs, endUs(info)) : name.replace(/\.mp4$/, '_trim.mp4');
 }
-const trimActions = [
-  ['tstart', 'trim.setStart', '', () => setTrim('from')],
-  ['tend', 'trim.setEnd', '', () => setTrim('to')],
-  ['tdl', 'trim.download', ICON.download, () => {
-    const name = trimName(), range = { from: cur.from, to: cur.to }, files = cur.files;
-    return withBusy(previewBox, 'tdl', async (p, s) => deliver(await build(files, range, p, s), name), editing());
-  }],
-];
-if (canSaveAs) {
-  trimActions.push(['tsave', 'trim.saveAs', ICON.folder, () => {
-    const name = trimName(), range = { from: cur.from, to: cur.to }, files = cur.files;
-    return withBusy(previewBox, 'tsave', (p, s) => pickAndSave(files, range, name, p, s), editing());
-  }]);
+
+// --- Photo of the frame in the player, with the same cameras and black boxes as a saved video ---
+const photoSel = trimBar.querySelector('select');
+const oneCam = () => opts.mode === 'lossless' && opts.cam !== 'all'; // the player already shows just that camera
+function paintPhotoCams() {
+  const cams = editing() ? opts.cams : CAMS, was = photoSel.value;
+  photoSel.replaceChildren(...[['all', t('photo.all')], ...cams.map((c) => [c, t('cam.' + c)])].map(([v, label]) => new Option(label, v)));
+  photoSel.value = cams.includes(was) ? was : 'all';
+  photoSel.hidden = oneCam() || cams.length === 1;
 }
-for (const [act, key, icon, fn] of trimActions) {
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'btn';
-  btn.dataset.act = act;
-  btn.innerHTML = icon + '<span></span>';
-  btn.lastChild.dataset.i18n = key;
-  btn.lastChild.textContent = t(key);
-  btn.onclick = fn;
-  trimBar.querySelector('.tbtns').appendChild(btn);
+async function savePhoto() {
+  if (player.readyState < 2) return; // no picture yet
+  player.pause();
+  const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
+  const cam = oneCam() ? opts.cam : photoSel.value, now = player.currentTime;
+  if (oneCam()) {
+    canvas.width = player.videoWidth; canvas.height = player.videoHeight;
+    ctx.drawImage(player, 0, 0);
+  } else {
+    const lay = LeapEncoder.layout(cam === 'all' ? (editing() ? opts.cams : CAMS) : [cam]);
+    canvas.width = lay.width; canvas.height = lay.height;
+    LeapEncoder.drawFrame(ctx, lay, editing() ? LeapEncoder.masks(lay, opts.hide) : [], player);
+  }
+  const ts = cur.clips.flatMap((c) => c.aus)[LeapDashcam.frameAt(cur.times, now)].ts;
+  const name = !anon() && settings.names === 'date' && ts ? stamp(ts) : `${cur.getName().replace(/\.mp4$/, '')}_${fmtTenth(now).replace(/:/g, '-')}`;
+  const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
+  downloadBlob(blob, `${name}${cam === 'all' ? '' : ' ' + cam}.png`);
 }
 
+trimBar.querySelector('.tmarks').append(
+  makeBtn('tprev', 'trim.prev', ICON.prev, () => step(-1), true),
+  makeBtn('tnext', 'trim.next', ICON.next, () => step(1), true),
+  makeBtn('tstart', 'trim.setStart', '', () => setTrim('from')),
+  makeBtn('tend', 'trim.setEnd', '', () => setTrim('to')),
+);
+trimBar.querySelector('.tphoto').append(makeBtn('tphoto', 'photo.btn', ICON.camera, savePhoto));
+const trimRange = () => ({ from: cur.from, to: cur.to });
+trimBar.querySelector('.tsave').append(makeBtn('tdl', 'trim.download', ICON.download, () => {
+  const name = trimName(), range = trimRange(), files = cur.files;
+  return withBusy(previewBox, 'tdl', async (p, s) => deliver(await build(files, range, p, s), name), editing());
+}));
+if (canSaveAs) {
+  trimBar.querySelector('.tsave').append(makeBtn('tsave', 'trim.saveAs', ICON.folder, () => {
+    const name = trimName(), range = trimRange(), files = cur.files;
+    return withBusy(previewBox, 'tsave', (p, s) => pickAndSave(files, range, name, p, s), editing());
+  }));
+}
+if (canShare) trimBar.querySelector('.tsave').append(makeBtn('tshare', 'trim.share', ICON.share, () => share(cur.files, trimName(), previewBox, 'tshare', null, trimRange())));
+
+LeapI18n.apply(previewBox);
 paintTrimHint();
 
+function paintPreviewTitle() { previewBox.querySelector('.ptitle').textContent = previewBox.previousElementSibling.querySelector('.title').textContent; }
 function closePreview() {
   previewSeq++; // also cancels a preview that is still being prepared
+  if (previewBox.cancel) previewBox.cancel(); // a trimmed export: its Cancel button disappears with the preview
   player.pause();
   if (player.src) URL.revokeObjectURL(player.src);
   player.removeAttribute('src');
@@ -625,19 +777,68 @@ function preview(files, name, li, act, getName) {
     if (seq !== previewSeq) { URL.revokeObjectURL(url); return; }
     if (player.src) URL.revokeObjectURL(player.src);
     player.src = url;
-    cur = { files, clips, getName, from: 0, to: out.info.durationSec };
+    const dur = out.info.durationSec;
+    cur = { files, clips, times: LeapDashcam.frameTimes(clips), dur, getName, from: 0, to: dur };
     paintMasks();
+    paintPhotoCams();
     paintTrim();
-    previewBox.querySelector('.ptitle').textContent = li.querySelector('.title').textContent;
     li.after(previewBox);
+    paintPreviewTitle();
     player.play().catch(() => {}); // autoplay may be blocked; the controls still work
   });
 }
 
 $('pick').addEventListener('change', (e) => { add(e.target.files); e.target.value = ''; });
-drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
-drop.addEventListener('dragleave', () => drop.classList.remove('over'));
-drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); add(e.dataTransfer.files); });
+drop.addEventListener('click', (e) => { if (!e.target.closest('label, button, input')) $('pick').click(); });
+
+// Choose a folder: Chrome and Edge read it directly; elsewhere the browser's own folder input. Phones
+// keep the file button only.
+async function readFolder(dir, out = []) {
+  try {
+    for await (const h of dir.values()) {
+      if (h.kind === 'directory') await readFolder(h, out);
+      else if (isVideo(h.name)) out.push(await h.getFile());
+    }
+  } catch (e) { /* a system folder that can't be read: skip it */ }
+  return out;
+}
+const dirInput = document.createElement('input');
+dirInput.type = 'file';
+dirInput.webkitdirectory = true;
+dirInput.addEventListener('change', () => { add(dirInput.files); dirInput.value = ''; });
+$('pickDir').hidden = matchMedia('(hover: none)').matches || !('webkitdirectory' in HTMLInputElement.prototype);
+$('pickDir').onclick = async () => {
+  if (!('showDirectoryPicker' in window)) { dirInput.click(); return; }
+  let dir;
+  try { dir = await showDirectoryPicker({ id: 'dashcam' }); } catch (e) { return; } // closed
+  $('pickDir').disabled = true;
+  try { add(await readFolder(dir)); } finally { $('pickDir').disabled = false; }
+};
+
+// Files and folders can be dropped anywhere: a miss would make the browser open the file and lose the list.
+async function readEntry(entry, out) {
+  if (entry.isFile) {
+    if (isVideo(entry.name)) out.push(await new Promise((res, rej) => entry.file(res, rej)));
+    return;
+  }
+  const reader = entry.createReader();
+  for (;;) { // gives at most 100 entries at a time
+    const batch = await new Promise((res, rej) => reader.readEntries(res, rej));
+    if (!batch.length) return;
+    for (const e of batch) try { await readEntry(e, out); } catch (err) { /* unreadable: skip it */ }
+  }
+}
+async function dropped(dt) {
+  const entries = [...dt.items].map((i) => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+  const files = [...dt.files], dirs = entries.filter((e) => e.isDirectory);
+  const out = files.filter((f) => isVideo(f.name));
+  for (const d of dirs) try { await readEntry(d, out); } catch (e) { /* unreadable: skip it */ }
+  add(out);
+}
+const hasFiles = (e) => [...e.dataTransfer.types].includes('Files');
+addEventListener('dragover', (e) => { if (hasFiles(e)) { e.preventDefault(); drop.classList.add('over'); } });
+addEventListener('dragleave', (e) => { if (!e.relatedTarget) drop.classList.remove('over'); });
+addEventListener('drop', (e) => { if (hasFiles(e)) { e.preventDefault(); drop.classList.remove('over'); dropped(e.dataTransfer); } });
 
 // --- Language: dropdown in the header; Automatic follows the device ---
 const langSel = $('langSel');
@@ -653,16 +854,17 @@ LeapI18n.onChange(() => {
   fillLangSel();
   paintThemeBtn();
   applyClock();
-  paintApply();
+  paintOptBar();
+  paintPhotoCams();
   paintSummary();
   paintTrimHint();
   if (cur) paintTrim();
-  for (const li of trips.children) setRow(li, { state: 'ok', ...tripText(li.trip), len: li.querySelector('.len').textContent });
+  paintTrips();
   for (const item of items) {
     paintRemove(item);
     if (item.state === 'ok') showClip(item);
     else if (item.state === 'err') setRow(item.li, { state: 'err', title: item.file.name, sub: t('row.cantConvert', { msg: tErr(item.err) }) });
     else setRow(item.li, { state: item.checking ? 'busy' : 'wait', title: item.file.name, sub: t(item.checking ? 'row.checking' : 'row.waiting') });
   }
-  for (const li of trips.children) labelButtons(li);
+  if (cur) paintPreviewTitle();
 });

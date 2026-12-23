@@ -34,6 +34,14 @@
     return out;
   }
 
+  // Draws one recorded frame (VideoFrame or <video>) in the output layout, with the black boxes on top.
+  function drawFrame(ctx, lay, boxes, frame) {
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, lay.width, lay.height);
+    for (const t of lay.tiles) ctx.drawImage(frame, t.sx, t.sy, 640, 480, t.dx, t.dy, 640, 480);
+    for (const m of boxes) ctx.fillRect(m.x, m.y, m.w, m.h);
+  }
+
   function outputs({ cams, separate }) {
     if (!separate) return [{ cams, suffix: '' }];
     return ORDER.filter((c) => cams.includes(c)).map((c) => ({ cams: [c], suffix: ' ' + c }));
@@ -75,7 +83,8 @@
   const aborted = () => new DOMException('Cancelled', 'AbortError');
 
   // clips: parsed, unpacked (Uint8Array NALs), possibly trimmed. One decode pass feeds one encoder
-  // per output. Resolves to [{ blobParts, info, suffix }].
+  // per output. Resolves to [{ blobParts, info, suffix }]. opts.maxBps caps the bitrate (for all four
+  // cameras; fewer cameras get their share) to make a smaller file.
   async function encode(clips, opts, onProgress = () => {}, signal = null) {
     let aus = clips.flatMap((c) => c.aus);
     aus = aus.slice(Math.max(aus.findIndex((a) => a.key), 0)); // decoding must start on a keyframe
@@ -83,7 +92,7 @@
     const srcTs = aus.map((a) => a.ts);
     const bytes = aus.reduce((s, a) => s + a.nals.reduce((t, n) => t + n.length, 0), 0);
     const durSec = L.mux([{ ...clips[0], aus }]).info.durationSec;
-    const bitsPerPixel = (bytes * 8) / durSec / (1280 * 960); // per second, so the output looks like the source
+    const bitsPerPixel = Math.min((bytes * 8) / durSec, opts.maxBps || Infinity) / (1280 * 960); // per second, so the output looks like the source
 
     // The feed loop sleeps until a codec takes work off its queue (event-driven: timers are throttled
     // in background tabs, which would make a long export crawl when the user switches tabs).
@@ -118,10 +127,7 @@
         try {
           const i = frame.timestamp;
           for (const o of outs) {
-            o.ctx.fillStyle = '#000';
-            o.ctx.fillRect(0, 0, o.lay.width, o.lay.height);
-            for (const t of o.lay.tiles) o.ctx.drawImage(frame, t.sx, t.sy, 640, 480, t.dx, t.dy, 640, 480);
-            for (const m of o.boxes) o.ctx.fillRect(m.x, m.y, m.w, m.h);
+            drawFrame(o.ctx, o.lay, o.boxes, frame);
             const vf = new VideoFrame(o.canvas, { timestamp: i * 40000, duration: 40000 });
             o.enc.encode(vf, { keyFrame: i % 25 === 0 });
             vf.close();
@@ -156,7 +162,7 @@
     });
   }
 
-  const api = { OVERLAYS, layout, masks, outputs, retime, supported, encode };
+  const api = { OVERLAYS, layout, masks, drawFrame, outputs, retime, supported, encode };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LeapEncoder = api;
 })(this);

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://creativesz.github.io/leapmotor-dashcam-converter/sitemap.xml
+Sitemap: https://joeyschrama.github.io/leapmotor-dashcam-converter/sitemap.xml

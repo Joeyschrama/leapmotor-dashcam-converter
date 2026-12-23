@@ -10,16 +10,16 @@
 <title>Leapmotor Dashcam Converter: .h264 to .mp4, free, in your browser</title>
 <meta name="description" content="Free online converter for Leapmotor dashcam videos. Turn the .h264 files from the USB stick (B05, B10, C10, T03 and more) into .mp4 in your browser: lossless, with trips, preview, trimming, camera selection and hiding of speed, date and VIN. In 12 languages. Nothing is uploaded.">
 <meta name="keywords" content="Leapmotor dashcam, Leapmotor B05, Leapmotor B10, Leapmotor C10, Leapmotor T03, h264 to mp4, dashcam converter, dashcam trim, hide VIN dashcam, dashcam single camera">
-<link rel="canonical" href="https://creativesz.github.io/leapmotor-dashcam-converter/">
+<link rel="canonical" href="https://joeyschrama.github.io/leapmotor-dashcam-converter/">
 <meta name="theme-color" content="#1d3a5f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d98e04' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='6' width='14' height='12' rx='2'/%3E%3Cpath d='m16 10 6-3v10l-6-3'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Leapmotor Dashcam Converter">
 <meta property="og:description" content="Convert Leapmotor dashcam .h264 files to .mp4 in your browser. Free and private: pick cameras, trim, hide speed, date and VIN. Nothing is uploaded.">
-<meta property="og:url" content="https://creativesz.github.io/leapmotor-dashcam-converter/">
-<meta property="og:image" content="https://creativesz.github.io/leapmotor-dashcam-converter/docs/social.jpg">
+<meta property="og:url" content="https://joeyschrama.github.io/leapmotor-dashcam-converter/">
+<meta property="og:image" content="https://joeyschrama.github.io/leapmotor-dashcam-converter/docs/social.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Leapmotor Dashcam Converter","url":"https://creativesz.github.io/leapmotor-dashcam-converter/","description":"Free browser tool that converts Leapmotor dashcam .h264 files to .mp4 without uploading them.","applicationCategory":"MultimediaApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Leapmotor Dashcam Converter","url":"https://joeyschrama.github.io/leapmotor-dashcam-converter/","description":"Free browser tool that converts Leapmotor dashcam .h264 files to .mp4 without uploading them.","applicationCategory":"MultimediaApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT"}</script>
 <script src="theme.js"></script>
 <style>
   :root {
@@ -79,16 +79,22 @@
   #drop { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 36px 20px; border: 1.5px dashed var(--line); border-radius: var(--radius); background: var(--surface); text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
   #drop:hover, #drop.over { border-color: var(--primary); }
   #drop.over { background: var(--surface-2); }
-  #drop:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #drop label:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .drop-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   #drop input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   #drop .drop-icon { color: var(--muted); }
   #drop .drop-title { font-size: 16px; font-weight: 600; }
   #drop .drop-hint { color: var(--muted); font-size: 13px; }
   .touch { display: none; }
+  /* Once there are clips, the drop zone shrinks to one line so the list is in view */
+  .has-clips .intro { padding: 24px 0 14px; }
+  .has-clips .intro p, .has-clips .drop-icon, .has-clips .drop-hint { display: none; }
+  .has-clips #drop { flex-direction: row; flex-wrap: wrap; justify-content: space-between; padding: 12px 16px; }
+  #optBar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; padding: 8px 8px 8px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); font-size: 14px; }
   @media (hover: none) { .touch { display: inline; } .mouse { display: none; } }
 
   /* Output mode: Lossless / Edit */
-  #modeBox { margin-top: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  #modeBox { scroll-margin-top: 12px; margin-top: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
   .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .modes label { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
   .modes label:has(input:checked) { border-color: var(--primary); background: var(--surface-2); }
@@ -110,16 +116,13 @@
   .echecks label.wide { grid-column: 1 / -1; }
   .echecks.five { grid-template-columns: repeat(5, minmax(0, 7.5rem)); }
   .echecks input { accent-color: var(--primary); width: 16px; height: 16px; margin: 0; }
-  .eapply { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
-  #applyState { font-size: 13px; color: var(--muted); }
-  #applyState.ok { color: var(--ok); }
-  #applyState.todo { color: var(--accent); font-weight: 600; }
   .enote { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
   .pwrap { position: relative; }
   .mask { position: absolute; background: #000; pointer-events: none; }
 
   /* Sections */
-  section.block { margin-top: 32px; }
+  section.block { margin-top: 28px; }
+  .has-clips #modeBox { margin-top: 32px; }
   .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; margin-bottom: 10px; }
   h2 { font-size: 18px; margin: 0; letter-spacing: -.01em; }
   .head p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
@@ -152,11 +155,25 @@
   .pbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 16px; }
   .ptitle { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   video { display: block; width: 100%; background: #000; }
-  .trim { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 8px 12px 16px; }
+  .trim { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px 16px; padding: 12px 16px; }
+  .tslider, .thint { grid-column: 1 / -1; }
+  .tmarks, .tsave { justify-content: flex-end; }
   .trange { font-size: 14px; color: var(--muted); }
   .trange b { color: var(--ink); font-variant-numeric: tabular-nums; }
   .tbtns { display: flex; flex-wrap: wrap; gap: 8px; }
-  .thint { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--muted); }
+  /* Two range inputs on top of each other: only their handles take clicks */
+  .tslider { position: relative; height: 28px; }
+  .ttrack { position: absolute; left: 9px; right: 9px; top: 11px; height: 6px; border-radius: 3px; background: var(--line); }
+  .tsel { position: absolute; top: 0; bottom: 0; background: var(--accent); border-radius: 3px; }
+  .tplay { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: var(--ink); }
+  .tslider input { -webkit-appearance: none; appearance: none; position: absolute; inset: 0; z-index: 1; width: 100%; height: 28px; margin: 0; background: none; pointer-events: none; }
+  .tslider input:focus-visible { outline: none; }
+  .tslider input::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 18px; height: 24px; border: 2px solid var(--surface); border-radius: 6px; background: var(--accent); cursor: ew-resize; }
+  .tslider input::-moz-range-thumb { pointer-events: auto; box-sizing: border-box; width: 18px; height: 24px; border: 2px solid var(--surface); border-radius: 6px; background: var(--accent); cursor: ew-resize; }
+  .tslider input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--ink); }
+  .tslider input:focus-visible::-moz-range-thumb { outline: 2px solid var(--ink); }
+  .tphoto select { width: auto; }
+  .thint { margin: 0; font-size: 13px; color: var(--muted); }
 
   .spin { animation: spin 1s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
@@ -175,13 +192,21 @@
     .intro { padding-top: 28px; }
     h1 { font-size: 24px; }
     .row { grid-template-columns: 22px minmax(0, 1fr) auto var(--btn-h); grid-template-areas: "state info len rm" "actions actions actions actions"; row-gap: 12px; }
-    .actions { grid-auto-columns: minmax(0, 1fr); }
-    .actions .btn { padding: 4px 6px; gap: 5px; height: auto; min-height: var(--btn-h); white-space: normal; line-height: 1.15; text-align: center; }
+    .actions { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .actions .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .actions .btn, .tbtns .btn { padding: 4px 6px; gap: 5px; height: auto; min-height: var(--btn-h); white-space: normal; line-height: 1.15; text-align: center; }
     .tools { flex: none; }
     .brand { min-width: 0; }
     .lang { padding: 0 2px 0 9px; gap: 2px; }
     .lang select { max-width: 6.2rem; }
     .tbtns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); width: 100%; }
+    .trim { grid-template-columns: minmax(0, 1fr); }
+    .tmarks { grid-template-columns: auto auto minmax(0, 1fr) minmax(0, 1fr); }
+    .tphoto select { width: 100%; }
+    .tphoto select[hidden] + .btn { grid-column: 1 / -1; }
+    .has-clips .drop-title { display: none; }
+    .drop-btns { flex: 1; }
+    .has-clips .drop-btns .btn { flex: 1; }
     .head .group { width: 100%; }
     .head .group .btn { flex: 1; }
     .modes { grid-template-columns: minmax(0, 1fr); }
@@ -211,14 +236,46 @@
     <p data-i18n="intro.p">Turn the .h264 files from your car’s USB stick into MP4 videos that play anywhere. Lossless, and your videos never leave your device.</p>
   </div>
 
-  <label id="drop">
-    <!-- No accept filter: iOS and Android grey out the unknown .h264 type. Files are filtered by name in app.js. -->
-    <input id="pick" type="file" multiple>
+  <div id="drop">
     <svg class="drop-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
-    <span class="drop-title"><span class="mouse" data-i18n="drop.mouse">Drop .h264 files here</span><span class="touch" data-i18n="drop.touch">Choose your .h264 files</span></span>
-    <span class="btn btn-primary" aria-hidden="true" data-i18n="drop.btn">Choose files</span>
+    <span class="drop-title"><span class="mouse" data-i18n="drop.mouse">Drop .h264 files or a folder here</span><span class="touch" data-i18n="drop.touch">Choose your .h264 files</span></span>
+    <div class="drop-btns">
+      <!-- No accept filter: iOS and Android grey out the unknown .h264 type. Files are filtered by name in app.js. -->
+      <label class="btn btn-primary"><input id="pick" type="file" multiple><span data-i18n="drop.btn">Choose files</span></label>
+      <button id="pickDir" class="btn" type="button" data-i18n="drop.folder" hidden>Choose folder</button>
+    </div>
     <span class="drop-hint" data-i18n="drop.hint">You’ll find them on the USB stick from your car.</span>
-  </label>
+  </div>
+
+  <div id="optBar" hidden>
+    <span id="optNow"></span>
+    <button id="optBtn" class="btn" type="button" data-i18n="opts.aria">Options</button>
+  </div>
+
+  <section id="tripsBox" class="block" hidden>
+    <div class="head">
+      <div>
+        <h2 data-i18n="trips.h">Trips</h2>
+        <p data-i18n="trips.p">Clips recorded back to back, merged into one video.</p>
+      </div>
+    </div>
+    <ul id="trips" class="rows"></ul>
+  </section>
+
+  <section id="filesBox" class="block" hidden>
+    <div class="head">
+      <div>
+        <h2 data-i18n="clips.h">Clips</h2>
+        <p id="summary" aria-live="polite"></p>
+      </div>
+      <div class="group">
+        <button id="removeAll" class="btn" type="button" data-i18n="removeAll">Remove all</button>
+        <button id="saveAll" class="btn" type="button" data-i18n="saveAll" disabled>Save all to folder…</button>
+        <button id="all" class="btn btn-primary" type="button" data-i18n="downloadAll" disabled>Download all</button>
+      </div>
+    </div>
+    <ul id="list" class="rows"></ul>
+  </section>
 
   <section id="modeBox" aria-label="Options" data-i18n-attr="aria-label:opts.aria">
     <div class="modes">
@@ -276,41 +333,13 @@
         </select>
       </div>
     </div>
-    <div class="eapply edit-only">
-      <button id="applyBtn" class="btn btn-primary" type="button" data-i18n="apply.btn" disabled>Apply</button>
-      <span id="applyState" aria-live="polite"></span>
-    </div>
     <p class="enote edit-only" data-i18n="note.hidden">Hidden parts are replaced by black, so they can’t be recovered. Hiding the date also removes it from the file and from file names.</p>
     <p class="enote" data-i18n="note.dates">Dates follow your device’s format. File names start with year-month-day, so they sort in recording order.</p>
+    <p id="shareNote" class="enote" data-i18n="note.share" hidden>Share sends a smaller copy, made for chat apps. Download keeps the full quality.</p>
     <p id="editUnsupported" data-i18n="edit.unsupported" hidden>Your browser can’t re-encode video, so Edit is not available. Use Chrome, Edge or Safari.</p>
   </section>
 
-  <section id="tripsBox" class="block" hidden>
-    <div class="head">
-      <div>
-        <h2 data-i18n="trips.h">Trips</h2>
-        <p data-i18n="trips.p">Clips recorded back to back, merged into one video.</p>
-      </div>
-    </div>
-    <ul id="trips" class="rows"></ul>
-  </section>
-
-  <section id="filesBox" class="block" hidden>
-    <div class="head">
-      <div>
-        <h2 data-i18n="clips.h">Clips</h2>
-        <p id="summary" aria-live="polite"></p>
-      </div>
-      <div class="group">
-        <button id="removeAll" class="btn" type="button" data-i18n="removeAll">Remove all</button>
-        <button id="saveAll" class="btn" type="button" data-i18n="saveAll" disabled>Save all to folder…</button>
-        <button id="all" class="btn btn-primary" type="button" data-i18n="downloadAll" disabled>Download all</button>
-      </div>
-    </div>
-    <ul id="list" class="rows"></ul>
-  </section>
-
-  <footer data-i18n="footer" data-rich data-href="https://github.com/Creativesz/leapmotor-dashcam-converter">Runs entirely in your browser, nothing is uploaded. Free and <a href="https://github.com/Creativesz/leapmotor-dashcam-converter">open source</a>. Tested with the B05. Not affiliated with Leapmotor.</footer>
+  <footer data-i18n="footer" data-rich data-href="https://github.com/Joeyschrama/leapmotor-dashcam-converter">Runs entirely in your browser, nothing is uploaded. Free and <a href="https://github.com/Joeyschrama/leapmotor-dashcam-converter">open source</a>. Tested with the B05. Not affiliated with Leapmotor.</footer>
 </main>
 <script src="converter.js"></script>
 <script src="encoder.js"></script>

@@ -1,5 +1,6 @@
-// Runs in <head> before the page draws, so a saved light/dark choice shows without a flash.
-try {
-  const t = localStorage.getItem('theme');
-  if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
-} catch (e) { /* storage blocked: follow the device setting */ }
+// Runs in <head> before the page draws, so the right colours show without a flash.
+{
+  let saved = null;
+  try { saved = localStorage.getItem('theme'); } catch (e) { /* storage blocked: follow the device setting */ }
+  document.documentElement.dataset.theme = ['light', 'dark'].includes(saved) ? saved : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}

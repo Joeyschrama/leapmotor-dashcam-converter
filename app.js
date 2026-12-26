@@ -1,11 +1,24 @@
 'use strict';
 const $ = (id) => document.getElementById(id);
 const t = LeapI18n.t;
-LeapI18n.init(); // picks the saved or device language and translates the page
+LeapI18n.init(); // English or the language chosen before
 const list = $('list'), trips = $('trips'), drop = $('drop'), summary = $('summary'), allBtn = $('all');
 const TRIP_GAP_US = 10e6; // clips less than 10 s apart belong to the same trip
 const mp4Type = () => ({ description: t('mp4.type'), accept: { 'video/mp4': ['.mp4'] } });
 const items = [];
+
+// Message at the bottom of the window; it goes away by itself or with its button.
+let toastTimer;
+function notify(msg) {
+  const box = $('toast');
+  if (!box.showPopover) { alert(msg); return; }
+  if (box.matches(':popover-open')) box.hidePopover();
+  box.showPopover();
+  box.firstElementChild.textContent = msg;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => box.hidePopover(), 10000);
+}
+$('toast').lastElementChild.onclick = () => $('toast').hidePopover();
 let queue = Promise.resolve();
 
 // Inline icons (static markup only; never mixed with file data).
@@ -16,7 +29,6 @@ const ICON = {
   folder: svg('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
   close: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
   trash: svg('<path d="M4 7h16M10 11v6m4-6v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>'),
-  check: svg('<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>', 20),
   error: svg('<circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3v.01"/>', 20),
   wait: svg('<circle cx="12" cy="12" r="9" stroke-dasharray="3 4"/>', 20),
   share: svg('<path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M6 11H5v9h14v-9h-1"/>'),
@@ -29,9 +41,11 @@ const ICON = {
   moon: svg('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>', 18),
 };
 
+$('optClose').innerHTML = $('toast').lastElementChild.innerHTML = ICON.close;
+
 // --- Light / dark toggle (choice remembered; default follows the device) ---
 const darkQuery = matchMedia('(prefers-color-scheme: dark)');
-const isDark = () => (document.documentElement.dataset.theme || (darkQuery.matches ? 'dark' : 'light')) === 'dark';
+const isDark = () => document.documentElement.dataset.theme === 'dark'; // set by theme.js
 function paintThemeBtn() {
   const label = t(isDark() ? 'theme.toLight' : 'theme.toDark');
   $('themeBtn').innerHTML = isDark() ? ICON.sun : ICON.moon;
@@ -46,7 +60,11 @@ $('themeBtn').onclick = () => {
   try { localStorage.setItem('theme', next); } catch (e) { /* private mode */ }
   paintThemeBtn();
 };
-darkQuery.addEventListener('change', paintThemeBtn);
+darkQuery.addEventListener('change', () => {
+  try { if (localStorage.getItem('theme')) return; } catch (e) { /* private mode */ }
+  document.documentElement.dataset.theme = darkQuery.matches ? 'dark' : 'light';
+  paintThemeBtn();
+});
 paintThemeBtn();
 
 // --- Settings (file names, time format) ---
@@ -70,16 +88,17 @@ for (const key of Object.keys(settings)) {
     settings[key] = el.value;
     try { localStorage.setItem('settings', JSON.stringify(settings)); } catch (e) { /* private mode */ }
     applyClock();
+    paintExample();
     rerender();
   });
 }
 
-// Dates are shown in the device's own language format (e.g. US: Jan 1, 2026); file names always
+// Dates are shown in the format of the device's region (e.g. US: Jan 1, 2026); file names always
 // use year-month-day so they sort correctly.
 let dateFmt, tripFmt, timeFmt, hour12;
 function applyClock() {
   const opt = settings.clock === 'auto' ? {} : { hour12: settings.clock === '12' };
-  const loc = LeapI18n.locale(); // device format, unless a language was chosen
+  const loc = LeapI18n.locale();
   dateFmt = new Intl.DateTimeFormat(loc, { dateStyle: 'medium', timeStyle: 'medium', ...opt });
   tripFmt = new Intl.DateTimeFormat(loc, { dateStyle: 'medium', timeStyle: 'short', ...opt });
   timeFmt = new Intl.DateTimeFormat(loc, { timeStyle: 'short', ...opt });
@@ -104,7 +123,7 @@ const hideKeys = Object.keys(opts.hide);
 let canEncode = false;
 function paintOpts() {
   for (const r of modeRadios) r.checked = r.value === opts.mode;
-  $('losslessOpts').hidden = opts.mode !== 'lossless';
+  for (const el of document.querySelectorAll('.lossless-only')) el.hidden = opts.mode !== 'lossless';
   for (const el of document.querySelectorAll('.edit-only')) el.hidden = opts.mode !== 'edit';
   for (const r of camRadios) r.checked = r.value === opts.cam;
   $('camNote').hidden = opts.cam === 'all';
@@ -112,11 +131,12 @@ function paintOpts() {
   $('opt-separate').checked = opts.separate;
   for (const k of Object.keys(opts.hide)) $('opt-' + k).checked = opts.hide[k];
   paintOptBar();
+  paintExample();
 }
-// One line above the list: how videos are saved right now.
+// One line at the bottom of small windows: how videos are saved right now.
 function paintOptBar() {
   const names = (prefix, keys) => keys.map((k) => t(prefix + k)).join(t('list.sep'));
-  const parts = [t('mode.' + opts.mode)];
+  const parts = [];
   if (opts.mode === 'lossless') parts.push(t('cam.' + opts.cam));
   else {
     parts.push(opts.cams.length === CAMS.length ? t('cam.all') : names('cam.', opts.cams));
@@ -124,12 +144,26 @@ function paintOptBar() {
     if (hidden.length) parts.push(`${t('hide.label')}: ${names('hide.', hidden)}`);
     if (opts.separate) parts.push(t('files.separate'));
   }
-  $('optNow').textContent = parts.join(' · ');
+  const mode = document.createElement('b');
+  mode.textContent = t('mode.' + opts.mode);
+  $('optNow').replaceChildren(mode, ' ' + parts.join(t('list.sep')));
 }
-$('optBtn').onclick = () => {
-  $('modeBox').scrollIntoView();
-  modeRadios.find((r) => r.checked).focus({ preventScroll: true });
-};
+// What a saved file will be called with the settings as they are now.
+function paintExample() {
+  const name = settings.names === 'date' ? stamp(new Date(2026, 0, 1, 12).getTime() * 1000) : '2026-01-01_120000Z+0100_0172';
+  $('nameExample').textContent = (anon() ? 'video 1' : name) + '.mp4';
+}
+// The options sit beside the list, or open as a sheet where there is no room for that.
+const optsBox = $('modeBox'), wide = matchMedia('(min-width: 1200px)');
+function placeOpts() {
+  if (optsBox.open) optsBox.close();
+  optsBox.toggleAttribute('open', wide.matches);
+}
+wide.addEventListener('change', placeOpts);
+placeOpts();
+$('optBtn').onclick = () => optsBox.showModal();
+$('optClose').onclick = () => optsBox.close();
+optsBox.addEventListener('click', (e) => { if (e.target === optsBox && !wide.matches) optsBox.close(); }); // beside the sheet
 function saveOpts() {
   try { localStorage.setItem('edit', JSON.stringify(opts)); } catch (e) { /* private mode */ }
   paintOpts();
@@ -173,7 +207,7 @@ function stamp(us) { // "2026-01-01 12-00-00" or "2026-01-01 12-00-00 PM" (no ':
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(h)}-${p(d.getMinutes())}-${p(d.getSeconds())}${suffix}`;
 }
 // Edit with Hide date: no date anywhere, so names are just numbered.
-const anon = () => opts.mode === 'edit' && opts.hide.date;
+function anon() { return opts.mode === 'edit' && opts.hide.date; }
 const withSuffix = (name, suffix) => name.replace(/\.mp4$/, suffix + '.mp4');
 function clipName(item) {
   if (anon()) return `video ${items.filter((i) => i.state === 'ok').indexOf(item) + 1}.mp4`;
@@ -189,46 +223,65 @@ function spanName(fromUs, toUs) { // "2026-01-01 12-00-00 to 12-15-00.mp4"
   return `${stamp(fromUs)} to ${to.slice(to.indexOf(' ') + 1)}.mp4`;
 }
 
-// --- Rows: state icon | title + subline | length | actions | remove (empty for trips, keeps columns aligned) ---
-function row() {
+// --- Rows. Clip: picture with length (or its state) | title + subline | actions | remove. Trip: title | actions, film strip below. ---
+// The picture and the strip open the preview too, but only for a mouse or finger: the Preview button is there for the keyboard.
+const INFO = '<div class="info"><span class="title"></span><span class="sub"></span></div><div class="actions"></div>';
+function row(html) {
   const li = document.createElement('li');
   li.className = 'row';
-  li.innerHTML = '<span class="state"></span><div class="info"><span class="title"></span><span class="sub"></span></div><span class="len"></span><div class="actions"></div><div class="rm"></div>';
+  li.innerHTML = html;
+  li.querySelector('.shot').onclick = () => { const b = li.querySelector('[data-act="preview"]'); if (b) b.click(); };
   return li;
 }
-function setRow(li, { state, title, sub, len = '' }) {
+const clipRow = () => row('<button type="button" class="state shot" tabindex="-1" aria-hidden="true"></button>' + INFO + '<div class="rm"></div>');
+function setRow(li, { state, title, sub }) {
   li.className = 'row ' + state;
-  li.querySelector('.state').innerHTML = { ok: ICON.check, err: ICON.error, wait: ICON.wait, busy: ICON.spin }[state];
   li.querySelector('.title').textContent = title;
   li.querySelector('.sub').textContent = sub;
-  li.querySelector('.len').textContent = len;
+  const pic = li.querySelector('.state');
+  if (pic) pic.innerHTML = { ok: ICON.play + '<span class="len"></span>', err: ICON.error, wait: ICON.wait, busy: ICON.spin }[state];
+}
+// Film strip: one piece per clip, as wide as the clip is long, filled with the clip's picture.
+function fillFilm(film, clips) {
+  film.replaceChildren(...clips.map((it) => {
+    const seg = document.createElement('span');
+    seg.style.flexGrow = it.info.durationSec;
+    if (it.thumb) seg.style.backgroundImage = `url(${it.thumb})`;
+    return seg;
+  }));
 }
 
 // A button that can always go back to its normal look and action with idle(). iconOnly: the text becomes the tooltip.
 function makeBtn(act, key, icon, fn, iconOnly = false) {
   const btn = document.createElement('button');
   btn.type = 'button';
-  btn.className = iconOnly ? 'btn btn-icon' : 'btn';
+  btn.className = 'btn';
   btn.dataset.act = act;
   btn.key = key;
   btn.idle = () => {
     btn.innerHTML = icon + (iconOnly ? '' : '<span></span>');
     btn.onclick = fn;
     btn.classList.remove('btn-primary');
+    btn.classList.toggle('btn-icon', iconOnly);
     if (iconOnly) { btn.title = t(key); btn.setAttribute('aria-label', t(key)); } else setLabel(btn, key);
   };
   if (iconOnly) btn.dataset.i18nAttr = `aria-label:${key};title:${key}`;
   btn.idle();
   return btn;
 }
-function setLabel(btn, key) { btn.lastChild.dataset.i18n = key; btn.lastChild.textContent = t(key); }
+function setLabel(btn, key) {
+  if (btn.lastChild.nodeName !== 'SPAN') btn.append(document.createElement('span')); // an icon-only button that now needs text
+  btn.classList.remove('btn-icon');
+  btn.lastChild.dataset.i18n = key;
+  btn.lastChild.textContent = t(key);
+}
 
 // getName is called at click time, so a changed setting applies right away.
 function addButtons(li, files, getName) {
   const actions = [['preview', 'btn.preview', ICON.play, preview], ['download', 'btn.download', ICON.download, download]];
-  if (canSaveAs) actions.push(['saveas', 'btn.saveAs', ICON.folder, saveAs]);
+  if (canSaveAs) actions.push(['saveas', 'btn.saveAs', ICON.folder, saveAs, true]);
   if (canShare) actions.push(['share', 'btn.share', ICON.share, share]);
-  li.querySelector('.actions').replaceChildren(...actions.map(([act, key, icon, fn]) => makeBtn(act, key, icon, () => fn(files, getName(), li, act, getName))));
+  li.querySelector('.actions').replaceChildren(...actions.map(([act, key, icon, fn, iconOnly]) => makeBtn(act, key, icon, () => fn(files, getName(), li, act, getName), iconOnly)));
   labelButtons(li);
 }
 function labelButtons(li) {
@@ -242,8 +295,10 @@ function showClip(item) {
     state: 'ok',
     title: info.startUs ? dateFmt.format(info.startUs / 1000) : file.name,
     sub: file.name,
-    len: fmtDur(info.durationSec),
   });
+  const pic = item.li.querySelector('.state');
+  pic.lastChild.textContent = fmtDur(info.durationSec);
+  if (item.thumb) pic.style.backgroundImage = `url(${item.thumb})`;
   labelButtons(item.li);
 }
 
@@ -263,7 +318,7 @@ function refresh() {
   const failed = items.filter((i) => i.state === 'err').length;
   const busy = items.length - done - failed;
   paintSummary();
-  $('filesBox').hidden = $('optBar').hidden = !items.length;
+  $('filesBox').hidden = !items.length;
   document.body.classList.toggle('has-clips', items.length > 0); // smaller drop zone, so the list is in view
   allBtn.disabled = $('saveAll').disabled = saving || busy > 0 || done === 0;
   if (!busy) renderTrips();
@@ -274,12 +329,12 @@ function rerender() {
   paintTrips();
 }
 
-const tripText = (tr) => ({ title: `${tripFmt.format(tr.first / 1000)} – ${timeFmt.format(tr.last / 1000)}`, sub: t('clips.count', { n: tr.count }) });
+const tripText = (tr) => ({ title: `${tripFmt.format(tr.first / 1000)} – ${timeFmt.format(tr.last / 1000)}`, sub: `${t('clips.count', { n: tr.count })}${t('list.sep')}${fmtDur((tr.last - tr.first) / 1e6)}` });
 
 const tripRows = () => [...trips.children].filter((c) => c !== previewBox);
 function paintTrips() {
   for (const li of tripRows()) {
-    setRow(li, { state: 'ok', ...tripText(li.trip), len: fmtDur((li.trip.last - li.trip.first) / 1e6) });
+    setRow(li, { state: 'ok', ...tripText(li.trip) });
     labelButtons(li);
   }
 }
@@ -312,20 +367,12 @@ function renderTrips() {
   $('tripsBox').hidden = !rows.length;
 }
 function tripRow(g) {
-  const li = row();
+  const li = row(INFO + `<button type="button" class="strip shot" tabindex="-1" aria-hidden="true"><span class="film"></span>${ICON.play}</button>`);
   li.clips = g;
   li.trip = { first: g[0].info.startUs, last: endUs(g[g.length - 1].info), count: g.length };
   li.dataset.kind = 'trip';
-  setRow(li, { state: 'ok', ...tripText(li.trip), len: fmtDur((li.trip.last - li.trip.first) / 1e6) });
-  const bar = document.createElement('div');
-  bar.className = 'timeline';
-  bar.setAttribute('aria-hidden', 'true');
-  for (const it of g) {
-    const seg = document.createElement('span');
-    seg.style.flexGrow = it.info.durationSec;
-    bar.appendChild(seg);
-  }
-  li.querySelector('.info').appendChild(bar);
+  setRow(li, { state: 'ok', ...tripText(li.trip) });
+  fillFilm(li.querySelector('.film'), g);
   addButtons(li, g.map((i) => i.file), () => tripName(g, li.n));
   return li;
 }
@@ -339,12 +386,12 @@ const isVideo = (name) => /\.(h264|264)$/i.test(name);
 function add(files) {
   const videos = [...files].filter((f) => isVideo(f.name));
   if (!videos.length) {
-    alert(t('alert.noFiles'));
+    notify(t('alert.noFiles'));
     return;
   }
   videos.sort((a, b) => a.name.localeCompare(b.name)).forEach((file) => {
     if (items.some((i) => i.file.name === file.name && i.file.size === file.size)) return;
-    const item = { file, li: row(), state: 'wait' };
+    const item = { file, li: clipRow(), state: 'wait' };
     setRow(item.li, { state: 'wait', title: file.name, sub: t('row.waiting') });
     const rm = document.createElement('button');
     rm.type = 'button';
@@ -391,18 +438,30 @@ function remove(gone) {
 }
 $('removeAll').onclick = () => remove([...items]);
 
+let thumbs = Promise.resolve(); // one at a time, next to the checks
+async function addThumb(item, head) {
+  if (!items.includes(item)) return;
+  item.thumb = await LeapEncoder.thumbnail(head);
+  if (!item.thumb) return;
+  item.li.querySelector('.state').style.backgroundImage = `url(${item.thumb})`;
+  for (const li of tripRows()) if (li.clips.includes(item)) fillFilm(li.querySelector('.film'), li.clips);
+}
+
 async function check(item) {
   if (!items.includes(item)) return; // removed while waiting
   item.checking = true;
   setRow(item.li, { state: 'busy', title: item.file.name, sub: t('row.checking') });
   try {
-    const info = LeapDashcam.convert(new Uint8Array(await item.file.arrayBuffer())).info;
+    const bytes = new Uint8Array(await item.file.arrayBuffer());
+    const head = bytes.slice(0, 2e6); // holds the first frame; a copy, because convert changes the bytes
+    const info = LeapDashcam.convert(bytes).info;
     if (!items.includes(item)) return; // removed while checking
     item.info = info;
     item.state = 'ok';
     sortList();
     addButtons(item.li, [item.file], () => clipName(item));
     showClip(item);
+    thumbs = thumbs.then(() => addThumb(item, head));
   } catch (e) {
     item.state = 'err';
     item.err = e.message;
@@ -494,6 +553,7 @@ async function withBusy(li, act, fn, cancellable = false) {
   resetShare();
   btns.forEach((b) => { b.disabled = true; });
   btn.innerHTML = ICON.spinSmall + '<span></span>';
+  btn.classList.remove('btn-icon');
   btn.lastChild.textContent = t('busy.preparing');
   btn.setAttribute('aria-busy', 'true');
   if (cancellable) {
@@ -505,7 +565,7 @@ async function withBusy(li, act, fn, cancellable = false) {
   try {
     await fn(progress, ctrl.signal);
   } catch (e) {
-    if (e.name !== 'AbortError') alert(t('alert.error', { msg: tErr(e.message) })); // AbortError: cancelled, or the save dialog was closed
+    if (e.name !== 'AbortError') notify(t('alert.error', { msg: tErr(e.message) })); // AbortError: cancelled, or the save dialog was closed
   } finally {
     btns.forEach((b) => { b.disabled = false; });
     btn.idle();
@@ -566,7 +626,7 @@ async function freeName(dir, name) { // never overwrite in "Save all": x.mp4 -> 
 allBtn.onclick = () => saveAll(null);
 $('saveAll').onclick = async () => {
   try { await saveAll(await showDirectoryPicker({ mode: 'readwrite' })); } catch (e) {
-    if (e.name !== 'AbortError') alert(t('alert.error', { msg: tErr(e.message) }));
+    if (e.name !== 'AbortError') notify(t('alert.error', { msg: tErr(e.message) }));
   }
 };
 
@@ -612,7 +672,7 @@ async function share(files, name, li, act, getName, range = null) {
   }, o.mode === 'edit');
   if (!out || cancelled || !li.isConnected) return;
   const open = () => navigator.share({ files: out });
-  const failed = (e) => { if (e.name !== 'AbortError') alert(t('alert.error', { msg: e.message })); }; // AbortError: closed by the user
+  const failed = (e) => { if (e.name !== 'AbortError') notify(t('alert.error', { msg: e.message })); }; // AbortError: closed by the user
   try { await open(); } catch (e) {
     if (e.name !== 'NotAllowedError') { failed(e); return; }
     resetShare();
@@ -653,7 +713,7 @@ let previewSeq = 0;
 // --- Trim: cut the previewed clip or trip, without re-encoding ---
 const trimBar = document.createElement('div');
 trimBar.className = 'trim';
-trimBar.innerHTML = '<div class="tslider"><div class="ttrack"><span class="tsel"></span><span class="tplay"></span></div>'
+trimBar.innerHTML = '<div class="tslider"><div class="ttrack"><div class="film"></div><span class="tsel"></span><span class="tplay"></span></div>'
   + '<input type="range" class="tfrom" min="0" step="0.1" data-i18n-attr="aria-label:trim.setStart"><input type="range" class="tto" min="0" step="0.1" data-i18n-attr="aria-label:trim.setEnd"></div>'
   + '<span class="trange"></span><div class="tbtns tmarks"></div><div class="tbtns tphoto"><select data-i18n-attr="aria-label:cam.label"></select></div><div class="tbtns tsave"></div><p class="thint"></p>';
 previewBox.appendChild(trimBar);
@@ -688,7 +748,7 @@ toEl.addEventListener('input', () => dragTrim('to', +toEl.value));
 function paintTrimHint() { LeapI18n.rich(trimBar.querySelector('.thint'), t('trim.hint', { start: t('trim.setStart'), end: t('trim.setEnd') })); }
 function setTrim(which) {
   const now = player.currentTime; // not "t": that is the translation function
-  if (which === 'from' ? now >= cur.to : now <= cur.from) { alert(t('alert.endAfterStart')); return; }
+  if (which === 'from' ? now >= cur.to : now <= cur.from) { notify(t('alert.endAfterStart')); return; }
   cur[which] = now;
   paintTrim();
 }
@@ -782,8 +842,10 @@ function preview(files, name, li, act, getName) {
     paintMasks();
     paintPhotoCams();
     paintTrim();
+    fillFilm(trimBar.querySelector('.film'), items.filter((i) => files.includes(i.file)));
     li.after(previewBox);
     paintPreviewTitle();
+    previewBox.scrollIntoView({ block: 'nearest' });
     player.play().catch(() => {}); // autoplay may be blocked; the controls still work
   });
 }
@@ -840,12 +902,12 @@ addEventListener('dragover', (e) => { if (hasFiles(e)) { e.preventDefault(); dro
 addEventListener('dragleave', (e) => { if (!e.relatedTarget) drop.classList.remove('over'); });
 addEventListener('drop', (e) => { if (hasFiles(e)) { e.preventDefault(); drop.classList.remove('over'); dropped(e.dataTransfer); } });
 
-// --- Language: dropdown in the header; Automatic follows the device ---
+// --- Language: dropdown in the header ---
 const langSel = $('langSel');
 function fillLangSel() {
   langSel.replaceChildren();
-  for (const [value, label] of [['auto', t('lang.auto')], ...LeapI18n.list()]) langSel.add(new Option(label, value));
-  langSel.value = LeapI18n.pref();
+  for (const [value, label] of LeapI18n.list()) langSel.add(new Option(label, value));
+  langSel.value = LeapI18n.code();
 }
 fillLangSel();
 langSel.addEventListener('change', () => LeapI18n.set(langSel.value));
@@ -855,6 +917,7 @@ LeapI18n.onChange(() => {
   paintThemeBtn();
   applyClock();
   paintOptBar();
+  paintExample();
   paintPhotoCams();
   paintSummary();
   paintTrimHint();

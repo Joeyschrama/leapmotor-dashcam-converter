@@ -23,6 +23,7 @@ for (const [code, { dict }] of Object.entries(packs)) {
       if (tokens(v) !== tokens(en[k])) fail(`"${k}" placeholders differ: [${tokens(v)}] vs [${tokens(en[k])}]`);
     }
   }
+  if (dict['mode.lossless'] !== 'Lossless') fail('"mode.lossless" stays "Lossless" in every language');
   for (const k of Object.keys(dict)) if (!(k in en)) fail(`unknown key "${k}"`);
   const forms = new Intl.PluralRules(code).resolvedOptions().pluralCategories;
   for (const [k, v] of Object.entries(dict)) if (typeof v === 'object') for (const f of forms) if (!(f in v) && f !== 'other' && !(f === 'many' && ['it', 'fr', 'es', 'pt'].includes(code))) fail(`"${k}" lacks plural form "${f}"`);

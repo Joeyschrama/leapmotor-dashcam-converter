@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/overview.jpg" alt="The converter in a light and a dark browser window. Light: the small drop zone, one line with the current options, a merged trip and the list of clips. Dark: the preview of a trip with the date and VIN blacked out, and below it the trim slider and the buttons to step per frame, save a photo and save the trimmed video. The picture in the preview is an illustration." width="860">
+  <img src="docs/overview.jpg" alt="The converter in light and dark mode. Light: the drop zone, a merged trip as a film strip, the list of clips, and the options with a car seen from above to pick cameras. Dark: the preview of a trip with the date and VIN blacked out, the trim slider and the Edit options. The pictures in the clips are illustrations." width="860">
 </p>
 
 ---
@@ -59,7 +59,7 @@
 | 📷 **Photos** | Step to the exact frame and save it as a picture, of one camera or all of them. Handy for a number plate or an insurance claim. |
 | 📤 **Share** | On phones and tablets: send a smaller copy straight to a chat app. |
 | 📱 **Any device** | Computer, phone or tablet. Dates appear in your device's own format. |
-| 🌍 **12 languages** | English, Nederlands, Deutsch, Français, Español, Italiano, Português, Polski, Svenska, Dansk, Türkçe and 简体中文. Follows your device, or pick one at the top right. |
+| 🌍 **12 languages** | English, Nederlands, Deutsch, Français, Español, Italiano, Português, Polski, Svenska, Dansk, Türkçe and 简体中文. The page starts in English; pick another language at the top right. |
 | 🌗 **Light and dark mode** | Follows your device, or switch with the button at the top right. |
 
 ## How to use
@@ -67,7 +67,7 @@
 1. **Get the files.** Take the USB stick out of the car and plug it into your computer. Most phones and tablets with USB-C can read it directly.
 2. **Open the converter:** <https://joeyschrama.github.io/leapmotor-dashcam-converter/>
 3. **Add the `.h264` files.** Drag files or a whole folder anywhere onto the page, or use **Choose files** or **Choose folder**. Subfolders are searched too, and other files are skipped. (On phones and tablets you choose files.) You can add more files later; the list is always sorted by recording time.
-4. **Wait for the check.** Each clip gets a ✓ with its recording date and length. Clips that belong together appear under **Trips**, with a bar showing each clip of the trip.
+4. **Wait for the check.** Each clip then shows its first picture (front camera), recording date and length. Clips that belong together appear under **Trips**, as a film strip with one piece per clip.
 5. **Save** a trip, a single clip, or everything at once (see [Buttons](#buttons)).
 
 > [!TIP]
@@ -75,7 +75,7 @@
 
 ## Lossless and Edit
 
-In the options box you choose how videos are saved. Your choice is remembered. Once you have added clips, the box sits below the list; the line above the list shows what is chosen now, and its **Options** button takes you there.
+Under **Options** you choose how videos are saved. Your choice is remembered. On a wide window the options sit beside your clips. On a smaller one, a bar at the bottom shows what is chosen now, and its **Options** button opens them. You pick cameras on a car seen from above: a chosen camera lights up the area it films.
 
 **Lossless** *(default)*: the video is repackaged without touching the picture. Instant, same quality.
 
@@ -95,9 +95,9 @@ Edit needs a browser that can encode video (WebCodecs). See [Supported browsers]
 
 | Button | What it does |
 |---|---|
-| **Preview** | Plays the clip or trip in the page, with the [trim and photo](#trimming-and-photos) controls below it. Use **✕ Close preview** to close it. |
+| **Preview** | Plays the clip or trip in the page (clicking its picture or film strip does the same), with the [trim and photo](#trimming-and-photos) controls below it. Use **✕ Close preview** to close it. |
 | **Download** | Saves the `.mp4` to your Downloads folder. |
-| **Save as…** | Lets you pick the folder and file name yourself. With separate camera files you pick a folder.¹ |
+| 🗀 **Save as…** | Lets you pick the folder and file name yourself. With separate camera files you pick a folder.¹ |
 | **Share** | Makes a smaller copy (about 40 MB instead of 95 for a 3-minute clip) with the chosen cameras and hidden details, and opens the share sheet of your phone or tablet. If preparing takes long, the button asks for a second tap. Where the browser can't re-encode video, the full-size video is shared.³ |
 | **Download all** | Downloads every clip as a separate `.mp4`. Your browser may ask once to allow multiple downloads. |
 | **Save all to folder…** | Pick one folder; every clip is saved there. Existing files are never overwritten: a new copy gets ` (2)` added to its name.¹ |
@@ -121,7 +121,7 @@ In Lossless mode the video is cut without re-encoding, so the quality stays the 
 
 ## Settings
 
-**File names** and **Time format** sit in the options box below the Lossless and Edit switch, under the camera options. Your choices are remembered in this browser, just like your light or dark mode choice.
+**File names** and **Time format** sit under **Options**, below the camera options, with an example of the file name you will get. Your choices are remembered in this browser, just like your light or dark mode choice.
 
 | Setting | Options | Example file name |
 |---|---|---|
@@ -134,11 +134,11 @@ In Lossless mode the video is cut without re-encoding, so the quality stays the 
 - **Trips** are named after their start and end time, for example `2026-01-01 12-00-00 to 12-15-00.mp4`. With original names, a trip is called `2026-01-01_120000Z+0100_trip.mp4`.
 - File names use `-` instead of `:` because `:` isn't allowed in file names on Windows.
 - File names always start with year-month-day, so they sort in recording order. With the 12-hour format, files from the same day don't sort in time order (`01-00-00 PM` comes before `11-00-00 AM`).
-- The time format also changes how times are shown on the page. Dates on the page follow your device's format, for example `Jan 1, 2026` in the US and `1 jan 2026` in the Netherlands. If you pick a language yourself, dates follow that language.
+- The time format also changes how times are shown on the page. Dates on the page follow your device's region, for example `Jan 1, 2026` in the US and `1 Jan 2026` in the Netherlands, with month names in the language of the page.
 
 ## Languages
 
-The page is available in English, Dutch, German, French, Spanish, Italian, Portuguese, Polish, Swedish, Danish, Turkish and Simplified Chinese. By default it follows your device or browser language. To change it, use the language menu at the top right (🌐); your choice is remembered, and **Automatic** goes back to following your device.
+The page is available in English, Dutch, German, French, Spanish, Italian, Portuguese, Polish, Swedish, Danish, Turkish and Simplified Chinese. It starts in English, whatever language your device uses. To change it, use the language menu at the top right; your choice is remembered.
 
 File names always stay in English and numbers, whatever language you choose, so they sort and work the same everywhere.
 
@@ -242,12 +242,12 @@ There is no build step and there are no dependencies.
 | File | Purpose |
 |---|---|
 | [`index.html`](index.html) | Page layout, styling and the Content-Security-Policy |
-| [`theme.js`](theme.js) | Applies the saved light/dark choice before the page is drawn |
+| [`theme.js`](theme.js) | Applies light or dark mode (saved choice, or the device's) before the page is drawn |
 | [`app.js`](app.js) | User interface: file list, trips, settings, preview and saving |
 | [`i18n.js`](i18n.js) | Translation helper: language choice, placeholders, plurals |
 | [`lang/`](lang) | One file per language, with all texts of the page |
 | [`converter.js`](converter.js) | The conversion: H.264 parsing and MP4 writing, single-camera crop. Also works in Node.js |
-| [`encoder.js`](encoder.js) | Edit mode: camera layout, black boxes, re-encoding with WebCodecs |
+| [`encoder.js`](encoder.js) | Edit mode: camera layout, black boxes, re-encoding with WebCodecs. Also makes the small pictures in the list |
 | [`test.js`](test.js) | Self-check against real recordings |
 | [`test-lang.js`](test-lang.js) | Checks that every language has all texts |
 

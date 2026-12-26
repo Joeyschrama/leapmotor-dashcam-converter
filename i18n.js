@@ -3,18 +3,10 @@
 // English (lang/en.js) is the base: a missing key in another language falls back to it.
 const LeapI18n = (() => {
   const packs = {};
-  let code = 'en', pref = 'auto';
+  let code = 'en';
   const listeners = [];
 
   const add = (c, name, dict) => { packs[c] = { name, dict }; };
-  const detect = () => {
-    for (const l of (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'])) {
-      const lc = String(l).toLowerCase();
-      if (packs[lc]) return lc;
-      if (packs[lc.split('-')[0]]) return lc.split('-')[0];
-    }
-    return 'en';
-  };
 
   // {name} placeholders; a value that is an object is a set of plural forms chosen by vars.n.
   function t(key, vars = {}) {
@@ -52,32 +44,33 @@ const LeapI18n = (() => {
     }
   }
 
-  function set(p) {
-    pref = p === 'auto' || packs[p] ? p : 'auto';
-    code = pref === 'auto' ? detect() : pref;
-    try { localStorage.setItem('lang', pref); } catch (e) { /* private mode */ }
+  function use(c) {
+    code = packs[c] ? c : 'en';
     document.documentElement.lang = code;
     document.title = t('meta.title');
     apply(document);
+  }
+  function set(c) {
+    use(c);
+    try { localStorage.setItem('lang', code); } catch (e) { /* private mode */ }
     listeners.forEach((fn) => fn());
   }
-
+  // English, unless another language was chosen before. The device language is not used.
   function init() {
-    let saved = 'auto';
-    try { saved = localStorage.getItem('lang') || 'auto'; } catch (e) { /* private mode */ }
-    pref = saved === 'auto' || packs[saved] ? saved : 'auto';
-    code = pref === 'auto' ? detect() : pref;
-    document.documentElement.lang = code;
-    document.title = t('meta.title');
-    apply(document);
+    let saved = 'en';
+    try { saved = localStorage.getItem('lang'); } catch (e) { /* private mode */ }
+    use(saved);
+  }
+  // Month names in the page's language, order and 12/24-hour clock as in the device's region: "en-NL".
+  function locale() {
+    try { return `${code}-${new Intl.Locale(navigator.language).maximize().region}`; } catch (e) { return code; }
   }
 
   return {
     add, t, rich, apply, set, init,
     onChange: (fn) => listeners.push(fn),
-    pref: () => pref,
     code: () => code,
-    locale: () => (pref === 'auto' ? undefined : code), // dates follow the device unless a language is chosen
+    locale,
     list: () => Object.entries(packs).map(([c, p]) => [c, p.name]),
   };
 })();

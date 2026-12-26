@@ -11,8 +11,8 @@
 <meta name="description" content="Free online converter for Leapmotor dashcam videos. Turn the .h264 files from the USB stick (B05, B10, C10, T03 and more) into .mp4 in your browser: lossless, with trips, preview, trimming, camera selection and hiding of speed, date and VIN. In 12 languages. Nothing is uploaded.">
 <meta name="keywords" content="Leapmotor dashcam, Leapmotor B05, Leapmotor B10, Leapmotor C10, Leapmotor T03, h264 to mp4, dashcam converter, dashcam trim, hide VIN dashcam, dashcam single camera">
 <link rel="canonical" href="https://joeyschrama.github.io/leapmotor-dashcam-converter/">
-<meta name="theme-color" content="#1d3a5f">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d98e04' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='6' width='14' height='12' rx='2'/%3E%3Cpath d='m16 10 6-3v10l-6-3'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0e1f2c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2314293a'/%3E%3Cg fill='%23dbe7ef'%3E%3Crect x='5' y='5' width='6.4' height='6.4' rx='1.6' fill='%23ffb43d'/%3E%3Crect x='12.6' y='5' width='6.4' height='6.4' rx='1.6'/%3E%3Crect x='5' y='12.6' width='6.4' height='6.4' rx='1.6'/%3E%3Crect x='12.6' y='12.6' width='6.4' height='6.4' rx='1.6'/%3E%3C/g%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Leapmotor Dashcam Converter">
 <meta property="og:description" content="Convert Leapmotor dashcam .h264 files to .mp4 in your browser. Free and private: pick cameras, trim, hide speed, date and VIN. Nothing is uploaded.">
@@ -22,325 +22,457 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Leapmotor Dashcam Converter","url":"https://joeyschrama.github.io/leapmotor-dashcam-converter/","description":"Free browser tool that converts Leapmotor dashcam .h264 files to .mp4 without uploading them.","applicationCategory":"MultimediaApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT"}</script>
 <script src="theme.js"></script>
 <style>
+  /* Colours: a road at first light (light mode) and at night (dark mode). theme.js sets data-theme before
+     the page draws. Amber is the one accent: it marks what is selected, like the light of a camera. */
   :root {
     color-scheme: light;
-    --bg: #f2f4f7; --surface: #ffffff; --surface-2: #f7f8fa; --ink: #172331; --muted: #5a6878; --line: #dde3ea;
-    --primary: #1d3a5f; --primary-ink: #ffffff; --primary-hover: #284b78;
-    --accent: #d98e04; --ok: #1e7a55; --err: #b3261e; --err-bg: #fdf0ef;
-    --radius: 10px; --btn-h: 38px;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      color-scheme: dark;
-      --bg: #0e1520; --surface: #16202c; --surface-2: #1b2633; --ink: #e6ecf3; --muted: #95a3b4; --line: #273444;
-      --primary: #4a86d0; --primary-ink: #ffffff; --primary-hover: #5b95dc;
-      --accent: #f2b233; --ok: #4cc38a; --err: #ff8a80; --err-bg: #2a1a1c;
-    }
+    --ink: #12222f; --muted: #465a69; --line: rgba(18, 34, 47, .12);
+    --glass: rgba(255, 255, 255, .58); --glass-solid: #f3f7fa; --fill: rgba(255, 255, 255, .55); --fill-hover: rgba(255, 255, 255, .95); --well: rgba(18, 34, 47, .07);
+    --edge: rgba(255, 255, 255, .95); --edge-low: rgba(255, 255, 255, .35); --shadow: 0 1px 2px rgba(24, 48, 68, .08), 0 18px 48px -12px rgba(24, 48, 68, .28);
+    --primary: #14293a; --primary-ink: #ffffff; --primary-hover: #21435e;
+    --accent: #f5a524; --accent-ink: #2b1a00; --focus: #a35c00; --err: #a8201a; --err-bg: rgba(200, 40, 30, .09);
+    --sky-1: #a9c4d8; --sky-2: #d3e0e8; --sky-3: #f7e3c8; --ground-1: #b9c5cc; --ground-2: #93a5b1; --glow: #ffd79a; --trail-a: #ffffff; --trail-b: #e2705a; --bokeh: .55;
+    --car: #ffffff; --car-line: #7d909e; --car-glass: #b9c9d4;
+    --r-panel: 24px; --r-ctl: 12px; --btn-h: 40px; --gap: 20px;
   }
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --bg: #0e1520; --surface: #16202c; --surface-2: #1b2633; --ink: #e6ecf3; --muted: #95a3b4; --line: #273444;
-    --primary: #4a86d0; --primary-ink: #ffffff; --primary-hover: #5b95dc;
-    --accent: #f2b233; --ok: #4cc38a; --err: #ff8a80; --err-bg: #2a1a1c;
+    --ink: #eef4f8; --muted: #aebdc8; --line: rgba(255, 255, 255, .12);
+    --glass: rgba(16, 29, 40, .6); --glass-solid: #15242f; --fill: rgba(255, 255, 255, .08); --fill-hover: rgba(255, 255, 255, .17); --well: rgba(0, 0, 0, .28);
+    --edge: rgba(255, 255, 255, .38); --edge-low: rgba(255, 255, 255, .07); --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 24px 60px -12px rgba(0, 0, 0, .6);
+    --primary: #eef4f8; --primary-ink: #0e1f2c; --primary-hover: #ffffff;
+    --accent: #ffb43d; --accent-ink: #2b1a00; --focus: #ffb43d; --err: #ff9d94; --err-bg: rgba(255, 90, 75, .13);
+    --sky-1: #07131d; --sky-2: #12303f; --sky-3: #6b4a2c; --ground-1: #101f2a; --ground-2: #050c12; --glow: #ffa53a; --trail-a: #fff1d6; --trail-b: #ff4a36; --bokeh: .8;
+    --car: #2b3f4e; --car-line: #8ea3b2; --car-glass: #0c1821;
   }
 
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+  html { background: var(--sky-2); scroll-padding-top: 92px; }
+  html:has(dialog:modal) { overflow: hidden; }
+  body { margin: 0; min-height: 100vh; color: var(--ink); font: 15px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
   [hidden] { display: none !important; }
   .switching * { transition: none !important; }
   svg { flex-shrink: 0; }
-  .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px; }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+
+  /* The view behind the glass */
+  .scene { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; will-change: transform; }
+  .scene .s1 { stop-color: var(--sky-1); } .scene .s2 { stop-color: var(--sky-2); } .scene .s3 { stop-color: var(--sky-3); }
+  .scene .g1 { stop-color: var(--ground-1); } .scene .g2 { stop-color: var(--ground-2); }
+  .scene .gl { stop-color: var(--glow); } .scene .ta { stop-color: var(--trail-a); } .scene .tb { stop-color: var(--trail-b); }
+  .scene .bokeh { opacity: var(--bokeh); }
+
+  /* Frosted glass: blurred backdrop, a lit upper edge and a soft sheen. One blur per panel, never nested. */
+  .glass { position: relative; border-radius: var(--r-panel); background: linear-gradient(160deg, var(--edge-low), transparent 38%), var(--glass); -webkit-backdrop-filter: blur(28px) saturate(170%); backdrop-filter: blur(28px) saturate(170%); box-shadow: var(--shadow); }
+  @supports (mask-composite: exclude) { .glass::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; padding: 1px; pointer-events: none; background: linear-gradient(160deg, var(--edge), var(--edge-low) 35%, var(--edge-low) 70%, var(--edge)); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); } }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { background: var(--glass-solid); } }
+  @media (prefers-reduced-transparency: reduce) { .glass { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+  /* Bars that lists scroll under: denser, so text never shines through */
+  .top, #optBar { background: linear-gradient(160deg, var(--edge-low), transparent 38%), color-mix(in srgb, var(--glass-solid) 84%, transparent); -webkit-backdrop-filter: blur(14px) saturate(170%); backdrop-filter: blur(14px) saturate(170%); }
 
   /* Header */
-  .top { border-bottom: 1px solid var(--line); background: var(--surface); }
-  .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 60px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; letter-spacing: -.01em; }
-  .brand svg { color: var(--accent); }
-  .brand small { color: var(--muted); font-weight: 400; }
+  .top { position: sticky; top: 12px; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 60px; margin-top: 12px; padding: 0 10px 0 16px; border-radius: 20px; box-shadow: 0 6px 20px -10px rgba(8, 20, 30, .4); }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; font-size: 16px; font-weight: 650; letter-spacing: -.01em; }
+  .brand small { color: var(--muted); font-size: inherit; font-weight: 400; }
+  .brand rect { fill: var(--ink); opacity: .38; } .brand rect:first-child { fill: var(--accent); opacity: 1; }
   .tools { display: flex; gap: 8px; }
 
   /* Buttons */
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: var(--btn-h); padding: 0 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background .15s, border-color .15s; }
-  .btn:hover:not(:disabled) { background: var(--surface-2); border-color: var(--muted); }
-  .btn-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
-  .btn-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--btn-h); padding: 0 15px; border-radius: var(--r-ctl); border: 1px solid var(--line); background: var(--fill); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background .15s, transform .15s; }
+  .btn:hover:not(:disabled) { background: var(--fill-hover); }
+  .btn:active:not(:disabled) { transform: scale(.97); }
+  .btn-primary, [data-kind="trip"] .btn[data-act="download"], .btn[data-act="tdl"] { background: var(--primary); border-color: transparent; color: var(--primary-ink); }
+  .btn-primary:hover:not(:disabled), [data-kind="trip"] .btn[data-act="download"]:hover:not(:disabled), .btn[data-act="tdl"]:hover:not(:disabled) { background: var(--primary-hover); }
   .btn:disabled { opacity: .5; cursor: default; }
   .btn-icon { width: var(--btn-h); padding: 0; }
-  .btn[aria-expanded="true"] { background: var(--surface-2); border-color: var(--muted); }
+  .btn-quiet { border-color: transparent; background: transparent; color: var(--muted); }
+  .rm .btn-quiet:hover:not(:disabled), #removeAll:hover { color: var(--err); background: var(--err-bg); }
 
-  /* Settings */
-  select { font: inherit; font-size: 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; height: var(--btn-h); padding: 0 10px; width: 100%; }
+  /* Menus. Browsers with styleable selects get a glass list; others show their own. */
+  select { max-width: 100%; height: var(--btn-h); padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--fill); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .15s; }
+  select:hover { background: var(--fill-hover); }
+  option { background: var(--glass-solid); color: var(--ink); }
+  @supports (appearance: base-select) {
+    select, ::picker(select) { appearance: base-select; }
+    select { display: inline-flex; align-items: center; justify-content: space-between; gap: 10px; }
+    select::picker-icon { content: ""; width: 7px; height: 7px; margin: -4px 2px 0 0; border: solid currentColor; border-width: 0 2px 2px 0; border-radius: 1px; rotate: 45deg; opacity: .7; transition: rotate .2s, margin .2s; }
+    select:open::picker-icon { rotate: 225deg; margin-top: 4px; }
+    ::picker(select) { margin: 6px 0; padding: 6px; border: 1px solid var(--edge-low); border-radius: 18px; background: linear-gradient(160deg, var(--edge-low), transparent 38%), color-mix(in srgb, var(--glass-solid) 78%, transparent); -webkit-backdrop-filter: blur(28px) saturate(170%); backdrop-filter: blur(28px) saturate(170%); box-shadow: var(--shadow); opacity: 0; translate: 0 -6px; transition: opacity .16s, translate .16s, display .16s allow-discrete, overlay .16s allow-discrete; }
+    ::picker(select):popover-open { opacity: 1; translate: 0 0; }
+    @starting-style { ::picker(select):popover-open { opacity: 0; translate: 0 -6px; } }
+    option { min-height: 36px; padding: 0 14px 0 10px; border-radius: 12px; background: none; font-size: 14px; font-weight: 500; }
+    option:hover, option:focus-visible { background: var(--well); outline: none; }
+    option:checked { font-weight: 650; }
+    option::checkmark { content: ""; width: 8px; height: 8px; margin: 0 4px 0 2px; border-radius: 50%; background: var(--accent); }
+  }
 
-  /* Intro + drop zone */
-  .intro { padding: 40px 0 24px; }
-  h1 { font-size: 30px; line-height: 1.15; letter-spacing: -.02em; margin: 0 0 8px; font-weight: 700; }
-  .intro p { margin: 0; color: var(--muted); max-width: 60ch; font-size: 16px; }
-  #drop { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 36px 20px; border: 1.5px dashed var(--line); border-radius: var(--radius); background: var(--surface); text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
-  #drop:hover, #drop.over { border-color: var(--primary); }
-  #drop.over { background: var(--surface-2); }
-  #drop label:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .drop-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  /* Page: your files on the left, how they are saved on the right */
+  .page { display: grid; grid-template-columns: minmax(0, 1fr) 364px; gap: var(--gap); margin-top: var(--gap); }
+  .main { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
+  .intro { padding: 36px 8px 12px; }
+  h1 { max-width: 18ch; margin: 0 0 14px; font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; font-size: clamp(32px, 4.6vw, 54px); font-weight: 650; line-height: 1.05; letter-spacing: -.032em; text-wrap: balance; }
+  .intro p { max-width: 54ch; margin: 0; font-size: 17px; text-wrap: pretty; }
+  h2 { margin: 0; font-size: 19px; font-weight: 650; letter-spacing: -.015em; }
+
+  /* Drop zone */
+  #drop { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 290px; padding: 32px 20px; text-align: center; cursor: pointer; }
+  #drop::before { content: ""; position: absolute; inset: 12px; border: 1.5px dashed color-mix(in srgb, var(--ink) 28%, transparent); border-radius: 14px; pointer-events: none; transition: border-color .15s, background .15s, inset .2s; }
+  #drop:hover::before { border-color: var(--ink); }
+  #drop.over::before { inset: 6px; border-color: var(--accent); border-style: solid; background: color-mix(in srgb, var(--accent) 16%, transparent); }
   #drop input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-  #drop .drop-icon { color: var(--muted); }
-  #drop .drop-title { font-size: 16px; font-weight: 600; }
-  #drop .drop-hint { color: var(--muted); font-size: 13px; }
+  #drop label:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .drop-icon { margin-bottom: 8px; }
+  .drop-icon .led { fill: var(--accent); stroke: none; }
+  .drop-title { font-size: 20px; font-weight: 650; letter-spacing: -.015em; }
+  .drop-hint { color: var(--muted); }
+  .drop-btns { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
   .touch { display: none; }
-  /* Once there are clips, the drop zone shrinks to one line so the list is in view */
-  .has-clips .intro { padding: 24px 0 14px; }
-  .has-clips .intro p, .has-clips .drop-icon, .has-clips .drop-hint { display: none; }
-  .has-clips #drop { flex-direction: row; flex-wrap: wrap; justify-content: space-between; padding: 12px 16px; }
-  #optBar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; padding: 8px 8px 8px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); font-size: 14px; }
   @media (hover: none) { .touch { display: inline; } .mouse { display: none; } }
+  /* Once there are clips, the drop zone shrinks to one line so the list is in view */
+  .has-clips .intro, .has-clips .drop-hint { display: none; }
+  .has-clips #drop { flex: none; flex-direction: row; min-height: 0; padding: 14px 14px 14px 22px; gap: 14px; }
+  .has-clips #drop::before { inset: 0; border-color: transparent; border-radius: inherit; }
+  .has-clips #drop.over::before { border-color: var(--accent); }
+  .has-clips .drop-icon { width: 24px; height: 24px; margin: 0; }
+  .has-clips .drop-title { flex: 1; font-size: 15px; text-align: left; }
+  .has-clips .drop-btns { margin: 0; flex-wrap: nowrap; }
 
-  /* Output mode: Lossless / Edit */
-  #modeBox { scroll-margin-top: 12px; margin-top: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
-  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .modes label { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
-  .modes label:has(input:checked) { border-color: var(--primary); background: var(--surface-2); }
-  .modes label:has(input:disabled) { opacity: .55; cursor: default; }
-  .modes input { margin: 4px 0 0; accent-color: var(--primary); }
-  .modes b { display: block; font-size: 14px; }
-  .modes small { display: block; color: var(--muted); font-size: 13px; }
-  #modeBox > p { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
-  /* One bordered panel, one row per option, divided by lines (rows of the other mode are hidden) */
-  .egrid { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-top: 14px; }
-  .erow { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 8px 16px; align-items: center; padding: 12px 14px; }
-  .erow:not([hidden]) ~ .erow { border-top: 1px solid var(--line); }
-  .erow:nth-child(even of :not([hidden])) { background: var(--surface-2); }
-  .erow select { width: auto; max-width: 100%; justify-self: start; }
-  .rnote { grid-column: 2; margin: 0; color: var(--muted); font-size: 13px; }
-  .elabel { font-weight: 600; font-size: 14px; }
-  .echecks { display: grid; grid-template-columns: repeat(4, minmax(0, 9rem)); gap: 6px 12px; }
-  .echecks label { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; cursor: pointer; }
-  .echecks label.wide { grid-column: 1 / -1; }
-  .echecks.five { grid-template-columns: repeat(5, minmax(0, 7.5rem)); }
-  .echecks input { accent-color: var(--primary); width: 16px; height: 16px; margin: 0; }
-  .enote { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
-  .pwrap { position: relative; }
-  .mask { position: absolute; background: #000; pointer-events: none; }
-
-  /* Sections */
-  section.block { margin-top: 28px; }
-  .has-clips #modeBox { margin-top: 32px; }
-  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; margin-bottom: 10px; }
-  h2 { font-size: 18px; margin: 0; letter-spacing: -.01em; }
-  .head p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
-  .head .group { display: flex; gap: 8px; flex-wrap: wrap; }
-
-  /* Lists: one panel, rows divided by lines, same grid in every row */
-  ul.rows { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-  .row { display: grid; grid-template-columns: 22px minmax(0, 1fr) 4.5rem auto var(--btn-h); grid-template-areas: "state info len actions rm"; align-items: center; gap: 4px 16px; padding: 14px 16px; border-top: 1px solid var(--line); }
-  .row:first-child { border-top: 0; }
-  .state { grid-area: state; display: flex; color: var(--muted); }
-  .row.ok .state { color: var(--ok); }
+  /* Lists */
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; padding: 18px 16px 14px 22px; }
+  .head p { margin: 1px 0 0; color: var(--muted); font-size: 14px; }
+  .group { display: flex; gap: 8px; flex-wrap: wrap; }
+  ul.rows { list-style: none; margin: 0; padding: 0; }
+  .row { display: grid; grid-template-columns: 104px minmax(0, 1fr) auto var(--btn-h); grid-template-areas: "state info actions rm"; align-items: center; gap: 0 16px; padding: 12px 16px; border-top: 1px solid var(--line); }
+  #list > :last-child, #trips > :last-child { border-radius: 0 0 var(--r-panel) var(--r-panel); }
   .row.err { background: var(--err-bg); }
   .row.err .state, .row.err .sub { color: var(--err); }
   .info { grid-area: info; min-width: 0; }
-  .title { display: block; font-weight: 600; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  [data-kind="trip"] .title { white-space: normal; }
+  .title { display: block; font-weight: 650; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sub { display: block; color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .len { grid-area: len; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 14px; }
+  .row.err .sub { white-space: normal; }
+  .actions { grid-area: actions; display: flex; gap: 8px; }
   .rm { grid-area: rm; display: flex; }
-  .btn-quiet { border-color: transparent; background: transparent; color: var(--muted); }
-  .btn-quiet:hover:not(:disabled) { color: var(--err); background: var(--err-bg); border-color: transparent; }
-  .actions { grid-area: actions; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(7.5rem, max-content); gap: 8px; }
+  /* First picture of the clip (front camera) with its length; also shows the state while checking */
+  .state { grid-area: state; position: relative; display: grid; place-items: center; width: 104px; height: 66px; padding: 0; overflow: hidden; border: 0; border-radius: 12px; background: var(--well) center / cover; color: var(--muted); font: inherit; }
+  .row.ok .state, .strip { cursor: pointer; }
+  .row.ok .state > svg, .strip > svg { position: relative; opacity: 0; transition: opacity .15s; box-sizing: content-box; padding: 6px 5px 6px 7px; border-radius: 50%; background: rgba(8, 20, 30, .55); color: #fff; fill: #fff; }
+  .row.ok .state:hover > svg, .strip:hover > svg { opacity: 1; }
+  .state .len { position: absolute; right: 5px; bottom: 5px; padding: 0 6px; border-radius: 6px; background: rgba(8, 20, 30, .72); color: #fff; font-size: 12px; font-weight: 600; line-height: 18px; font-variant-numeric: tabular-nums; }
 
-  /* Trip timeline: one segment per clip, width = clip length */
-  .timeline { display: flex; gap: 2px; height: 6px; margin-top: 8px; max-width: 26rem; }
-  .timeline span { background: var(--accent); border-radius: 2px; min-width: 3px; }
+  /* Trip: a film strip with one piece per clip, as wide as the clip is long */
+  [data-kind="trip"] { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "info actions" "strip strip"; row-gap: 14px; padding: 16px 16px 18px 22px; }
+  [data-kind="trip"] .title { font-size: 17px; letter-spacing: -.01em; white-space: normal; }
+  .strip { grid-area: strip; position: relative; display: grid; place-items: center; width: calc(100% + 6px); height: 58px; margin-left: -6px; padding: 0; border: 0; background: none; }
+  .film { position: absolute; inset: 0; display: flex; gap: 3px; }
+  .film span { flex: 1 1 0; min-width: 2px; border-radius: 3px; background: color-mix(in srgb, var(--accent) 55%, var(--well)) left center / auto 100% round; }
+  .film span:first-child { border-radius: 12px 3px 3px 12px; } .film span:last-child { border-radius: 3px 12px 12px 3px; } .film span:only-child { border-radius: 12px; }
 
   /* Preview */
-  li.preview { border-top: 1px solid var(--line); background: var(--surface-2); }
-  .pbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 16px; }
-  .ptitle { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  li.preview { padding: 0 16px 18px; border-top: 1px solid var(--line); background: var(--well); }
+  .pbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0 12px 6px; }
+  .ptitle { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .pwrap { position: relative; max-width: calc(78vh * 4 / 3); margin: 0 auto; /* 4:3 like the video, so the black boxes line up */ overflow: hidden; border-radius: 16px; background: #000; }
   video { display: block; width: 100%; background: #000; }
-  .trim { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px 16px; padding: 12px 16px; }
+  .mask { position: absolute; background: #000; pointer-events: none; }
+  .trim { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px 16px; padding: 16px 0 0; }
   .tslider, .thint { grid-column: 1 / -1; }
   .tmarks, .tsave { justify-content: flex-end; }
-  .trange { font-size: 14px; color: var(--muted); }
+  .trange { padding-left: 6px; color: var(--muted); }
   .trange b { color: var(--ink); font-variant-numeric: tabular-nums; }
   .tbtns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .thint { margin: 0; padding-left: 6px; font-size: 13px; color: var(--muted); }
   /* Two range inputs on top of each other: only their handles take clicks */
-  .tslider { position: relative; height: 28px; }
-  .ttrack { position: absolute; left: 9px; right: 9px; top: 11px; height: 6px; border-radius: 3px; background: var(--line); }
-  .tsel { position: absolute; top: 0; bottom: 0; background: var(--accent); border-radius: 3px; }
-  .tplay { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: var(--ink); }
-  .tslider input { -webkit-appearance: none; appearance: none; position: absolute; inset: 0; z-index: 1; width: 100%; height: 28px; margin: 0; background: none; pointer-events: none; }
+  .tslider { position: relative; height: 48px; }
+  .ttrack { position: absolute; inset: 0 8px; overflow: hidden; border-radius: 4px; }
+  .tsel { position: absolute; top: 0; bottom: 0; border: solid var(--accent); border-width: 3px 0; box-shadow: 0 0 0 9999px color-mix(in srgb, var(--glass-solid) 72%, transparent); }
+  .tplay { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; border-radius: 2px; background: #fff; box-shadow: 0 0 0 1px rgba(8, 20, 30, .5); }
+  .tslider input { -webkit-appearance: none; appearance: none; position: absolute; inset: 0; z-index: 1; width: 100%; height: 48px; margin: 0; background: none; pointer-events: none; }
   .tslider input:focus-visible { outline: none; }
-  .tslider input::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 18px; height: 24px; border: 2px solid var(--surface); border-radius: 6px; background: var(--accent); cursor: ew-resize; }
-  .tslider input::-moz-range-thumb { pointer-events: auto; box-sizing: border-box; width: 18px; height: 24px; border: 2px solid var(--surface); border-radius: 6px; background: var(--accent); cursor: ew-resize; }
-  .tslider input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--ink); }
-  .tslider input:focus-visible::-moz-range-thumb { outline: 2px solid var(--ink); }
-  .tphoto select { width: auto; }
-  .thint { margin: 0; font-size: 13px; color: var(--muted); }
+  .tslider input::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 16px; height: 48px; border: 0; border-radius: 6px; background: linear-gradient(var(--accent-ink) 0 0) center / 2px 16px no-repeat var(--accent); cursor: ew-resize; }
+  .tslider input::-moz-range-thumb { pointer-events: auto; width: 16px; height: 48px; border: 0; border-radius: 6px; background: linear-gradient(var(--accent-ink) 0 0) center / 2px 16px no-repeat var(--accent); cursor: ew-resize; }
+  .tslider input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .tslider input:focus-visible::-moz-range-thumb { outline: 2px solid var(--ink); outline-offset: 1px; }
+
+  /* Options: a panel beside the list; on small windows a sheet that slides up (the same <dialog>) */
+  #modeBox { inset: auto; width: auto; max-width: none; margin: 0; padding: 0; border: 0; color: inherit; }
+  #modeBox:not(:modal) { position: sticky; top: 92px; align-self: start; max-height: calc(100vh - 112px); }
+  #modeBox[open] { display: flex; overflow: hidden; }
+  .opts { flex: 1; min-width: 0; overflow: auto; padding: 20px 20px 28px; scrollbar-width: thin; mask: linear-gradient(#000 calc(100% - 28px), transparent); }
+  .opts > * + * { margin-top: 18px; }
+  .opts-head { display: flex; align-items: center; justify-content: space-between; min-height: 28px; }
+  #modeBox:not(:modal) #optClose { display: none; }
+  .opts p { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+  .opt { padding-top: 18px; border-top: 1px solid var(--line); }
+  .elabel { display: block; font-weight: 650; }
+  .opt select { width: 100%; margin-top: 8px; }
+  .example { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+
+  /* Lossless / Edit: a glass thumb slides to the chosen one */
+  .modes { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 16px; background: var(--well); }
+  .modes::before { content: ""; position: absolute; inset: 4px 50% 4px 4px; border-radius: 12px; background: var(--primary); box-shadow: 0 4px 14px -4px rgba(8, 20, 30, .5); transition: translate .32s cubic-bezier(.3, 1.35, .5, 1); }
+  .modes:has(#modeEdit:checked)::before { translate: 100% 0; }
+  .modes label { position: relative; padding: 9px 8px; border-radius: 12px; font-weight: 650; text-align: center; cursor: pointer; transition: color .2s; }
+  .modes label:has(:checked) { color: var(--primary-ink); }
+  .modes label:has(:disabled) { opacity: .45; cursor: default; }
+  .modes input, .cams input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .modes label:has(:focus-visible), .pill:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  /* Camera picker: the car from above. A chosen camera lights up the area it films. */
+  .cams { position: relative; display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: auto 62px 108px 62px; grid-template-areas: "label label all" "front front front" "left . right" "rear rear rear"; }
+  .cams > .elabel { grid-area: label; align-self: center; }
+  .cams > svg { grid-area: 2 / 1 / 5 / 4; width: 100%; height: 100%; pointer-events: none; }
+  .beam { fill: url(#beam); opacity: 0; transition: opacity .3s; }
+  .cams:has([value="front"]:checked) .b-front, .cams:has([value="rear"]:checked) .b-rear, .cams:has([value="left"]:checked) .b-left, .cams:has([value="right"]:checked) .b-right, .cams:has([value="all"]:checked) .beam { opacity: 1; }
+  .car-body { fill: var(--car); stroke: var(--car-line); stroke-width: 1.5; } .car-glass { fill: var(--car-glass); } .car-line { fill: none; stroke: var(--car-line); stroke-width: 1.2; }
+  .cams label { position: relative; display: grid; cursor: pointer; }
+  .c-front { grid-area: front; justify-items: center; align-items: start; padding-top: 12px; } .c-rear { grid-area: rear; justify-items: center; align-items: end; }
+  .c-left { grid-area: left; justify-items: start; align-items: center; } .c-right { grid-area: right; justify-items: end; align-items: center; }
+  .c-all { grid-area: all; justify-items: end; }
+  .pill { padding: 5px 13px; border: 1px solid var(--line); border-radius: 99px; background: var(--fill); font-size: 14px; font-weight: 600; line-height: 20px; white-space: nowrap; transition: background .2s, color .2s; }
+  label:hover > .pill { background: var(--fill-hover); }
+  :checked + .pill { background: var(--accent) !important; border-color: transparent; color: var(--accent-ink); }
+  :focus-visible + .pill { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  /* Switches */
+  .sw { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 7px 0; cursor: pointer; }
+  .elabel + .sw { margin-top: 4px; }
+  .sw input { -webkit-appearance: none; appearance: none; flex: none; width: 42px; height: 25px; margin: 0; border-radius: 99px; background: radial-gradient(circle at 50% 50%, #fff 9px, transparent 9.6px) -8.5px 0 / 100% 100% no-repeat color-mix(in srgb, var(--ink) 30%, transparent); cursor: pointer; transition: background-position .2s, background-color .2s; }
+  .sw input:checked { background-color: var(--accent); background-position: 8.5px 0; }
+
+  /* What is chosen now, with the way to the options (small windows) */
+  #optBar { position: sticky; bottom: 12px; z-index: 4; display: none; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 18px; border-radius: 20px; }
+  #optNow { min-width: 0; color: var(--muted); font-size: 14px; line-height: 1.35; }
+  #optNow b { margin-right: 6px; color: var(--ink); }
+
+  /* Messages */
+  #toast { inset: auto auto 24px 50%; translate: -50% 0; align-items: center; gap: 8px; width: max-content; max-width: min(560px, calc(100vw - 32px)); margin: 0; padding: 10px 10px 10px 20px; border: 0; border-radius: 20px; color: var(--ink); font-weight: 600; position: fixed; }
+  #toast:popover-open { display: flex; }
 
   .spin { animation: spin 1s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s; } .btn, #drop { transition: none; } }
 
-  .lang { display: inline-flex; align-items: center; gap: 6px; height: var(--btn-h); padding: 0 6px 0 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--muted); }
-  .lang:hover { border-color: var(--muted); }
-  .lang select { width: auto; max-width: 11rem; height: calc(var(--btn-h) - 4px); border: 0; background: transparent; font-weight: 600; padding: 0 4px; cursor: pointer; text-overflow: ellipsis; }
+  footer { margin: var(--gap) 0 24px; }
+  footer p { width: fit-content; margin: 0 auto; padding: 10px 20px; border-radius: 20px; color: var(--muted); font-size: 13px; text-align: center; }
+  footer a { color: var(--ink); }
 
-  footer { margin: 48px 0 32px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
-  footer a { color: inherit; }
-
+  @media (max-width: 1199px) {
+    .page { grid-template-columns: minmax(0, 1fr); }
+    #optBar { display: flex; }
+    #modeBox:modal { position: fixed; inset: auto 0 0; width: min(520px, 100%); max-height: 88dvh; margin: 0 auto; border-radius: var(--r-panel) var(--r-panel) 0 0; background: linear-gradient(160deg, var(--edge-low), transparent 38%), color-mix(in srgb, var(--glass-solid) 82%, transparent); translate: 0 0; transition: translate .3s cubic-bezier(.2, .9, .3, 1); }
+    @starting-style { #modeBox:modal { translate: 0 100%; } }
+    #modeBox::backdrop { background: rgba(8, 20, 30, .45); }
+  }
   @media (max-width: 680px) {
-    .top .wrap { height: 56px; }
+    :root { --gap: 14px; --r-panel: 22px; }
+    .wrap { padding: 0 12px; }
+    .top { padding: 0 8px 0 14px; height: 56px; }
     .brand small { display: none; }
-    .intro { padding-top: 28px; }
-    h1 { font-size: 24px; }
-    .row { grid-template-columns: 22px minmax(0, 1fr) auto var(--btn-h); grid-template-areas: "state info len rm" "actions actions actions actions"; row-gap: 12px; }
-    .actions { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .actions .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
-    .actions .btn, .tbtns .btn { padding: 4px 6px; gap: 5px; height: auto; min-height: var(--btn-h); white-space: normal; line-height: 1.15; text-align: center; }
-    .tools { flex: none; }
-    .brand { min-width: 0; }
-    .lang { padding: 0 2px 0 9px; gap: 2px; }
-    .lang select { max-width: 6.2rem; }
-    .tbtns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); width: 100%; }
+    .brand { font-size: 15px; gap: 10px; line-height: 1.15; }
+    #langSel { max-width: 8.2rem; }
+    .intro { padding: 22px 6px 6px; }
+    .intro p { font-size: 16px; }
+    #drop { min-height: 250px; }
+    .has-clips .drop-title, .has-clips .drop-icon { display: none; }
+    .has-clips #drop { padding: 10px; }
+    .has-clips .drop-btns, .has-clips .drop-btns .btn { flex: 1; }
+    .head { padding: 16px 14px 12px 16px; }
+    .group { width: 100%; }
+    .group .btn { flex: 1; padding: 0 8px; }
+    .row { grid-template-columns: 104px minmax(0, 1fr) var(--btn-h); grid-template-areas: "state info rm" "actions actions actions"; gap: 12px; padding: 14px; }
+    .title { white-space: normal; overflow-wrap: anywhere; }
+    [data-kind="trip"] { grid-template-columns: minmax(0, 1fr); grid-template-areas: "info" "strip" "actions"; padding: 14px 16px 16px; }
+    .strip { width: 100%; margin: 0; }
+    .actions .btn:not(.btn-icon) { flex: 1; }
+    .actions .btn, .tbtns .btn { white-space: normal; line-height: 1.15; padding: 4px 8px; }
+    .actions .btn-icon { padding: 0; }
+    li.preview { padding: 0 12px 16px; }
     .trim { grid-template-columns: minmax(0, 1fr); }
-    .tmarks { grid-template-columns: auto auto minmax(0, 1fr) minmax(0, 1fr); }
-    .tphoto select { width: 100%; }
-    .tphoto select[hidden] + .btn { grid-column: 1 / -1; }
-    .has-clips .drop-title { display: none; }
-    .drop-btns { flex: 1; }
-    .has-clips .drop-btns .btn { flex: 1; }
-    .head .group { width: 100%; }
-    .head .group .btn { flex: 1; }
-    .modes { grid-template-columns: minmax(0, 1fr); }
-    .erow { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-    .echecks, .echecks.five { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .rnote { grid-column: 1; }
+    .tmarks, .tphoto, .tsave { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+    .tmarks { grid-template-columns: auto auto; }
+    .tbtns .btn { height: auto; min-height: var(--btn-h); }
+    #optBar { padding-left: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after, ::picker(select), ::picker-icon { transition: none !important; }
+    .spin { animation-duration: 3s; }
   }
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="wrap">
+<svg class="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop class="s1"/><stop class="s2" offset=".6"/><stop class="s3" offset="1"/></linearGradient>
+    <linearGradient id="ground" x2="0" y2="1"><stop class="s3"/><stop class="g1" offset=".22"/><stop class="g2" offset="1"/></linearGradient>
+    <filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="7"/></filter>
+    <radialGradient id="glow"><stop class="gl" stop-opacity=".85"/><stop class="gl" offset="1" stop-opacity="0"/></radialGradient>
+    <radialGradient id="bA"><stop class="gl" stop-opacity=".75"/><stop class="gl" offset=".8" stop-opacity=".5"/><stop class="gl" offset="1" stop-opacity="0"/></radialGradient>
+    <radialGradient id="bW"><stop class="ta" stop-opacity=".7"/><stop class="ta" offset=".8" stop-opacity=".45"/><stop class="ta" offset="1" stop-opacity="0"/></radialGradient>
+    <radialGradient id="bR"><stop class="tb" stop-opacity=".75"/><stop class="tb" offset=".8" stop-opacity=".5"/><stop class="tb" offset="1" stop-opacity="0"/></radialGradient>
+    <linearGradient id="tA" gradientUnits="userSpaceOnUse" x1="0" y1="600" x2="0" y2="1000"><stop class="ta" stop-opacity=".95"/><stop class="ta" offset="1" stop-opacity=".25"/></linearGradient>
+    <linearGradient id="tB" gradientUnits="userSpaceOnUse" x1="0" y1="600" x2="0" y2="1000"><stop class="tb" stop-opacity=".95"/><stop class="tb" offset="1" stop-opacity=".3"/></linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1600v602H0z"/>
+  <ellipse cx="800" cy="600" rx="900" ry="250" fill="url(#glow)"/>
+  <path fill="url(#ground)" d="M0 600h1600v400H0z"/>
+  <ellipse cx="800" cy="604" rx="620" ry="70" fill="url(#glow)"/>
+  <g class="bokeh">
+    <circle cx="150" cy="560" r="54" fill="url(#bA)" opacity="0.7"/><circle cx="262" cy="590" r="34" fill="url(#bW)" opacity="0.7"/><circle cx="338" cy="548" r="24" fill="url(#bA)" opacity="0.8"/><circle cx="430" cy="585" r="46" fill="url(#bA)" opacity="0.55"/><circle cx="520" cy="560" r="20" fill="url(#bW)" opacity="0.8"/><circle cx="596" cy="582" r="28" fill="url(#bA)" opacity="0.8"/><circle cx="668" cy="566" r="14" fill="url(#bR)" opacity="0.9"/><circle cx="930" cy="566" r="15" fill="url(#bA)" opacity="0.9"/><circle cx="990" cy="584" r="26" fill="url(#bR)" opacity="0.75"/><circle cx="1075" cy="560" r="22" fill="url(#bW)" opacity="0.7"/><circle cx="1150" cy="588" r="44" fill="url(#bA)" opacity="0.6"/><circle cx="1262" cy="552" r="30" fill="url(#bA)" opacity="0.8"/><circle cx="1350" cy="586" r="56" fill="url(#bR)" opacity="0.45"/><circle cx="1462" cy="560" r="40" fill="url(#bW)" opacity="0.6"/><circle cx="1545" cy="592" r="60" fill="url(#bA)" opacity="0.6"/>
+    <g filter="url(#soft)"><path fill="url(#tA)" d="M786 602C700 660 420 800 40 1000h120C500 806 726 664 790 602zM789 602C740 680 560 830 330 1000h60C590 836 752 684 792 602z"/>
+    <path fill="url(#tB)" d="M812 602c70 62 330 206 690 398h130C1240 800 900 660 816 602zM808 602c44 80 200 232 420 398h64C1060 830 862 680 812 602z"/></g>
+  </g>
+</svg>
+<!-- Light of a chosen camera, used by both camera pickers -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><radialGradient id="beam" gradientUnits="userSpaceOnUse" cx="162" cy="116" r="162"><stop offset=".25" stop-color="var(--accent)" stop-opacity=".85"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></radialGradient></svg>
+
+<div class="wrap">
+  <header class="top glass">
     <div class="brand">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg>
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="11" height="11" rx="3"/><rect x="14" y="1" width="11" height="11" rx="3"/><rect x="1" y="14" width="11" height="11" rx="3"/><rect x="14" y="14" width="11" height="11" rx="3"/></svg>
       <span>Dashcam Converter <small data-i18n="brand.for">for Leapmotor</small></span>
     </div>
     <div class="tools">
-      <label class="lang"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><select id="langSel" data-i18n-attr="aria-label:lang.label;title:lang.label" aria-label="Language" title="Language"></select></label>
+      <select id="langSel" data-i18n-attr="aria-label:lang.label;title:lang.label" aria-label="Language" title="Language"></select>
       <button id="themeBtn" class="btn btn-icon" type="button"></button>
     </div>
-  </div>
-</header>
+  </header>
 
-<main class="wrap">
-  <div class="intro">
-    <h1 data-i18n="intro.h1">Convert Leapmotor dashcam videos</h1>
-    <p data-i18n="intro.p">Turn the .h264 files from your car’s USB stick into MP4 videos that play anywhere. Lossless, and your videos never leave your device.</p>
-  </div>
-
-  <div id="drop">
-    <svg class="drop-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
-    <span class="drop-title"><span class="mouse" data-i18n="drop.mouse">Drop .h264 files or a folder here</span><span class="touch" data-i18n="drop.touch">Choose your .h264 files</span></span>
-    <div class="drop-btns">
-      <!-- No accept filter: iOS and Android grey out the unknown .h264 type. Files are filtered by name in app.js. -->
-      <label class="btn btn-primary"><input id="pick" type="file" multiple><span data-i18n="drop.btn">Choose files</span></label>
-      <button id="pickDir" class="btn" type="button" data-i18n="drop.folder" hidden>Choose folder</button>
-    </div>
-    <span class="drop-hint" data-i18n="drop.hint">You’ll find them on the USB stick from your car.</span>
-  </div>
-
-  <div id="optBar" hidden>
-    <span id="optNow"></span>
-    <button id="optBtn" class="btn" type="button" data-i18n="opts.aria">Options</button>
-  </div>
-
-  <section id="tripsBox" class="block" hidden>
-    <div class="head">
-      <div>
-        <h2 data-i18n="trips.h">Trips</h2>
-        <p data-i18n="trips.p">Clips recorded back to back, merged into one video.</p>
+  <div class="page">
+    <main class="main">
+      <div class="intro">
+        <h1 data-i18n="intro.h1">Convert Leapmotor dashcam videos</h1>
+        <p data-i18n="intro.p">Turn the .h264 files from your car’s USB stick into MP4 videos that play anywhere. Lossless, and your videos never leave your device.</p>
       </div>
-    </div>
-    <ul id="trips" class="rows"></ul>
-  </section>
 
-  <section id="filesBox" class="block" hidden>
-    <div class="head">
-      <div>
-        <h2 data-i18n="clips.h">Clips</h2>
-        <p id="summary" aria-live="polite"></p>
-      </div>
-      <div class="group">
-        <button id="removeAll" class="btn" type="button" data-i18n="removeAll">Remove all</button>
-        <button id="saveAll" class="btn" type="button" data-i18n="saveAll" disabled>Save all to folder…</button>
-        <button id="all" class="btn btn-primary" type="button" data-i18n="downloadAll" disabled>Download all</button>
-      </div>
-    </div>
-    <ul id="list" class="rows"></ul>
-  </section>
-
-  <section id="modeBox" aria-label="Options" data-i18n-attr="aria-label:opts.aria">
-    <div class="modes">
-      <label><input type="radio" name="mode" value="lossless"><span><b data-i18n="mode.lossless">Lossless</b><small data-i18n="mode.losslessDesc">Fast, original quality.</small></span></label>
-      <label><input type="radio" name="mode" value="edit" id="modeEdit"><span><b data-i18n="mode.edit">Edit</b><small data-i18n="mode.editDesc">Choose cameras, hide speed, date or VIN. Re-encodes, so it takes longer: how long depends on your device’s graphics chip (GPU).</small></span></label>
-    </div>
-    <div class="egrid">
-      <div class="erow" id="losslessOpts">
-        <span class="elabel" id="lbl-cam" data-i18n="cam.label">Camera</span>
-        <div class="echecks five" id="opt-cam" role="radiogroup" aria-labelledby="lbl-cam">
-          <label><input type="radio" name="cam" value="all"> <span data-i18n="cam.all">All four</span></label>
-          <label><input type="radio" name="cam" value="front"> <span data-i18n="cam.front">Front</span></label>
-          <label><input type="radio" name="cam" value="rear"> <span data-i18n="cam.rear">Rear</span></label>
-          <label><input type="radio" name="cam" value="left"> <span data-i18n="cam.left">Left</span></label>
-          <label><input type="radio" name="cam" value="right"> <span data-i18n="cam.right">Right</span></label>
-        </div>
-        <p class="rnote" id="camNote" data-i18n="cam.note" hidden>Only changes what is shown. The file still contains all cameras. To really remove them, use Edit.</p>
-      </div>
-      <div class="erow edit-only">
-        <span class="elabel" id="lbl-cams" data-i18n="cams.label">Cameras</span>
-        <div class="echecks" id="opt-cams" role="group" aria-labelledby="lbl-cams">
-          <label><input type="checkbox" value="front"> <span data-i18n="cam.front">Front</span></label>
-          <label><input type="checkbox" value="rear"> <span data-i18n="cam.rear">Rear</span></label>
-          <label><input type="checkbox" value="left"> <span data-i18n="cam.left">Left</span></label>
-          <label><input type="checkbox" value="right"> <span data-i18n="cam.right">Right</span></label>
+      <div id="drop" class="glass">
+        <svg class="drop-icon" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 8V3.500a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1V8M10.8 5v.5M13.2 5v.5"/><path d="M7 8h10v11a2.5 2.5 0 0 1-2.5 2.500h-5A2.5 2.5 0 0 1 7 19z"/><circle class="led" cx="12" cy="17.5" r="1.2"/></svg>
+        <span class="drop-title"><span class="mouse" data-i18n="drop.mouse">Drop .h264 files or a folder here</span><span class="touch" data-i18n="drop.touch">Choose your .h264 files</span></span>
+        <span class="drop-hint" data-i18n="drop.hint">You’ll find them on the USB stick from your car.</span>
+        <div class="drop-btns">
+          <!-- No accept filter: iOS and Android grey out the unknown .h264 type. Files are filtered by name in app.js. -->
+          <label class="btn btn-primary"><input id="pick" type="file" multiple><span data-i18n="drop.btn">Choose files</span></label>
+          <button id="pickDir" class="btn" type="button" data-i18n="drop.folder" hidden>Choose folder</button>
         </div>
       </div>
-      <div class="erow edit-only">
-        <span class="elabel" id="lbl-hide" data-i18n="hide.label">Hide</span>
-        <div class="echecks" role="group" aria-labelledby="lbl-hide">
-          <label><input type="checkbox" id="opt-speed"> <span data-i18n="hide.speed">Speed</span></label>
-          <label><input type="checkbox" id="opt-date"> <span data-i18n="hide.date">Date and time</span></label>
-          <label><input type="checkbox" id="opt-vin"> <span data-i18n="hide.vin">VIN</span></label>
-        </div>
-      </div>
-      <div class="erow edit-only">
-        <span class="elabel" id="lbl-files" data-i18n="files.label">Files</span>
-        <div class="echecks" role="group" aria-labelledby="lbl-files">
-          <label class="wide"><input type="checkbox" id="opt-separate"> <span data-i18n="files.separate">Save each camera as a separate file</span></label>
-        </div>
-      </div>
-      <div class="erow">
-        <label class="elabel" for="set-names" data-i18n="names.label">File names</label>
-        <select id="set-names">
-          <option value="original" data-i18n="names.original">Original name from the car</option>
-          <option value="date" data-i18n="names.date">Date and time (yyyy-mm-dd hh-mm-ss.mp4)</option>
-        </select>
-      </div>
-      <div class="erow">
-        <label class="elabel" for="set-clock" data-i18n="clock.label">Time format</label>
-        <select id="set-clock">
-          <option value="auto" data-i18n="clock.auto">Automatic (device setting)</option>
-          <option value="24" data-i18n="clock.24">24-hour (hh:mm)</option>
-          <option value="12" data-i18n="clock.12">12-hour (hh:mm AM/PM)</option>
-        </select>
-      </div>
-    </div>
-    <p class="enote edit-only" data-i18n="note.hidden">Hidden parts are replaced by black, so they can’t be recovered. Hiding the date also removes it from the file and from file names.</p>
-    <p class="enote" data-i18n="note.dates">Dates follow your device’s format. File names start with year-month-day, so they sort in recording order.</p>
-    <p id="shareNote" class="enote" data-i18n="note.share" hidden>Share sends a smaller copy, made for chat apps. Download keeps the full quality.</p>
-    <p id="editUnsupported" data-i18n="edit.unsupported" hidden>Your browser can’t re-encode video, so Edit is not available. Use Chrome, Edge or Safari.</p>
-  </section>
 
-  <footer data-i18n="footer" data-rich data-href="https://github.com/Joeyschrama/leapmotor-dashcam-converter">Runs entirely in your browser, nothing is uploaded. Free and <a href="https://github.com/Joeyschrama/leapmotor-dashcam-converter">open source</a>. Tested with the B05. Not affiliated with Leapmotor.</footer>
-</main>
+      <section id="tripsBox" class="glass" hidden>
+        <div class="head">
+          <div>
+            <h2 data-i18n="trips.h">Trips</h2>
+            <p data-i18n="trips.p">Clips recorded back to back, merged into one video.</p>
+          </div>
+        </div>
+        <ul id="trips" class="rows"></ul>
+      </section>
+
+      <section id="filesBox" class="glass" hidden>
+        <div class="head">
+          <div>
+            <h2 data-i18n="clips.h">Clips</h2>
+            <p id="summary" aria-live="polite"></p>
+          </div>
+          <div class="group">
+            <button id="removeAll" class="btn btn-quiet" type="button" data-i18n="removeAll">Remove all</button>
+            <button id="saveAll" class="btn" type="button" data-i18n="saveAll" disabled>Save all to folder…</button>
+            <button id="all" class="btn btn-primary" type="button" data-i18n="downloadAll" disabled>Download all</button>
+          </div>
+        </div>
+        <ul id="list" class="rows"></ul>
+      </section>
+
+      <div id="optBar" class="glass">
+        <span id="optNow"></span>
+        <button id="optBtn" class="btn" type="button" aria-haspopup="dialog" data-i18n="opts.aria">Options</button>
+      </div>
+    </main>
+
+    <!-- Beside the list on wide windows, a sheet on small ones: see placeOpts in app.js -->
+    <dialog id="modeBox" class="glass" aria-labelledby="lbl-opts">
+      <div class="opts">
+        <div class="opts-head">
+          <h2 id="lbl-opts" data-i18n="opts.aria">Options</h2>
+          <button id="optClose" class="btn btn-icon" type="button" data-i18n-attr="aria-label:close;title:close" aria-label="Close"></button>
+        </div>
+        <div>
+          <div class="modes" role="radiogroup" aria-labelledby="lbl-opts">
+            <label><input type="radio" name="mode" value="lossless"><span data-i18n="mode.lossless">Lossless</span></label>
+            <label><input type="radio" name="mode" value="edit" id="modeEdit"><span data-i18n="mode.edit">Edit</span></label>
+          </div>
+          <p class="lossless-only" data-i18n="mode.losslessDesc">Fast, original quality.</p>
+          <p class="edit-only" data-i18n="mode.editDesc">Choose cameras, hide speed, date or VIN. Re-encodes, so it takes longer: how long depends on your device’s graphics chip (GPU).</p>
+          <p id="editUnsupported" data-i18n="edit.unsupported" hidden>Your browser can’t re-encode video, so Edit is not available. Use Chrome, Edge or Safari.</p>
+        </div>
+        <div class="opt lossless-only">
+        <div class="cams" id="opt-cam" role="radiogroup" aria-labelledby="lbl-cam">
+          <span class="elabel" id="lbl-cam" data-i18n="cam.label">Camera</span>
+          <label class="c-all"><input type="radio" name="cam" value="all"><span class="pill" data-i18n="cam.all">All four</span></label>
+          <svg viewBox="0 0 324 232" aria-hidden="true">
+            <path class="beam b-front" d="M142 78 84 0h156l-58 78z"/><path class="beam b-rear" d="M142 154 84 232h156l-58-78z"/>
+            <path class="beam b-left" d="M140 92 0 40v152l140-52z"/><path class="beam b-right" d="M184 92 324 40v152l-140-52z"/>
+            <path class="car-body" d="M139 88l-8-2c-3 0-4 5-1 6l9 2zM185 88l8-2c3 0 4 5 1 6l-9 2z"/>
+            <path class="car-body" d="M162 60c13 0 20 4 22 14 1.5 9 1.5 22 1.5 42s0 34-1.5 43c-2 9-9 13-22 13s-20-4-22-13c-1.5-9-1.5-23-1.5-43s0-33 1.5-42c2-10 9-14 22-14z"/>
+            <path class="car-glass" d="M144 95c5-6 31-6 36 0l-4 12c-6-3-22-3-28 0zM146 154c6 4 26 4 32 0l-3-9c-6 2-20 2-26 0zM142.5 99l3.5 11v31l-3 8c-1-14-1.2-34-.5-50zM181.5 99l-3.5 11v31l3 8c1-14 1.2-34 .5-50z"/>
+            <path class="car-line" d="M150 66l-3 20M174 66l3 20"/>
+          </svg>
+          <label class="c-front"><input type="radio" name="cam" value="front"><span class="pill" data-i18n="cam.front">Front</span></label>
+          <label class="c-left"><input type="radio" name="cam" value="left"><span class="pill" data-i18n="cam.left">Left</span></label>
+          <label class="c-right"><input type="radio" name="cam" value="right"><span class="pill" data-i18n="cam.right">Right</span></label>
+          <label class="c-rear"><input type="radio" name="cam" value="rear"><span class="pill" data-i18n="cam.rear">Rear</span></label>
+        </div>
+          <p id="camNote" data-i18n="cam.note" hidden>Only changes what is shown. The file still contains all cameras. To really remove them, use Edit.</p>
+        </div>
+        <div class="opt edit-only">
+        <div class="cams" id="opt-cams" role="group" aria-labelledby="lbl-cams">
+          <span class="elabel" id="lbl-cams" data-i18n="cams.label">Cameras</span>
+          <svg viewBox="0 0 324 232" aria-hidden="true">
+            <path class="beam b-front" d="M142 78 84 0h156l-58 78z"/><path class="beam b-rear" d="M142 154 84 232h156l-58-78z"/>
+            <path class="beam b-left" d="M140 92 0 40v152l140-52z"/><path class="beam b-right" d="M184 92 324 40v152l-140-52z"/>
+            <path class="car-body" d="M139 88l-8-2c-3 0-4 5-1 6l9 2zM185 88l8-2c3 0 4 5 1 6l-9 2z"/>
+            <path class="car-body" d="M162 60c13 0 20 4 22 14 1.5 9 1.5 22 1.5 42s0 34-1.5 43c-2 9-9 13-22 13s-20-4-22-13c-1.5-9-1.5-23-1.5-43s0-33 1.5-42c2-10 9-14 22-14z"/>
+            <path class="car-glass" d="M144 95c5-6 31-6 36 0l-4 12c-6-3-22-3-28 0zM146 154c6 4 26 4 32 0l-3-9c-6 2-20 2-26 0zM142.5 99l3.5 11v31l-3 8c-1-14-1.2-34-.5-50zM181.5 99l-3.5 11v31l3 8c1-14 1.2-34 .5-50z"/>
+            <path class="car-line" d="M150 66l-3 20M174 66l3 20"/>
+          </svg>
+          <label class="c-front"><input type="checkbox" value="front"><span class="pill" data-i18n="cam.front">Front</span></label>
+          <label class="c-left"><input type="checkbox" value="left"><span class="pill" data-i18n="cam.left">Left</span></label>
+          <label class="c-right"><input type="checkbox" value="right"><span class="pill" data-i18n="cam.right">Right</span></label>
+          <label class="c-rear"><input type="checkbox" value="rear"><span class="pill" data-i18n="cam.rear">Rear</span></label>
+        </div>
+          <div role="group" aria-labelledby="lbl-cams" style="margin-top:14px"><label class="sw"><span data-i18n="files.separate">Save each camera as a separate file</span><input type="checkbox" role="switch" id="opt-separate"></label></div>
+        </div>
+        <div class="opt edit-only" role="group" aria-labelledby="lbl-hide">
+          <span class="elabel" id="lbl-hide" data-i18n="hide.label">Hide</span>
+          <label class="sw"><span data-i18n="hide.speed">Speed</span><input type="checkbox" role="switch" id="opt-speed"></label>
+          <label class="sw"><span data-i18n="hide.date">Date and time</span><input type="checkbox" role="switch" id="opt-date"></label>
+          <label class="sw"><span data-i18n="hide.vin">VIN</span><input type="checkbox" role="switch" id="opt-vin"></label>
+          <p data-i18n="note.hidden">Hidden parts are replaced by black, so they can’t be recovered. Hiding the date also removes it from the file and from file names.</p>
+        </div>
+        <div class="opt">
+          <label class="elabel" for="set-names" data-i18n="names.label">File names</label>
+          <select id="set-names">
+            <option value="original" data-i18n="names.original">Original name from the car</option>
+            <option value="date" data-i18n="names.date">Date and time</option>
+          </select>
+          <p class="example" id="nameExample"></p>
+        </div>
+        <div class="opt">
+          <label class="elabel" for="set-clock" data-i18n="clock.label">Time format</label>
+          <select id="set-clock">
+            <option value="auto" data-i18n="clock.auto">Automatic (device setting)</option>
+            <option value="24" data-i18n="clock.24">24-hour (hh:mm)</option>
+            <option value="12" data-i18n="clock.12">12-hour (hh:mm AM/PM)</option>
+          </select>
+          <p data-i18n="note.dates">Dates follow your device’s format. File names start with year-month-day, so they sort in recording order.</p>
+          <p id="shareNote" data-i18n="note.share" hidden>Share sends a smaller copy, made for chat apps. Download keeps the full quality.</p>
+        </div>
+      </div>
+    </dialog>
+  </div>
+
+  <footer><p class="glass" data-i18n="footer" data-rich data-href="https://github.com/Joeyschrama/leapmotor-dashcam-converter">Runs entirely in your browser, nothing is uploaded. Free and <a href="https://github.com/Joeyschrama/leapmotor-dashcam-converter">open source</a>. Tested with the B05. Not affiliated with Leapmotor.</p></footer>
+</div>
+<div id="toast" class="glass" popover="manual" role="alert"><span></span><button class="btn btn-icon btn-quiet" type="button" data-i18n-attr="aria-label:close;title:close" aria-label="Close"></button></div>
 <script src="converter.js"></script>
 <script src="encoder.js"></script>
 <script src="i18n.js"></script>

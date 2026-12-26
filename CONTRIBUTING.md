@@ -24,7 +24,7 @@ Every language is one file in [`lang/`](lang), for example [`lang/nl.js`](lang/n
 **Add a language:**
 
 1. Copy `lang/en.js` to `lang/xx.js`, where `xx` is the language code (for example `ja`).
-2. Change the first line to `LeapI18n.add('xx', 'Name in that language', {` and translate the texts on the right of each line. Keep these as they are: the keys on the left, `{placeholders}` such as `{n}` or `{name}`, and `{b}…{/b}` and `{a}…{/a}` (bold and link).
+2. Change the first line to `LeapI18n.add('xx', 'Name in that language', {` and translate the texts on the right of each line. Keep these as they are: the keys on the left, `{placeholders}` such as `{n}` or `{name}`, and `{b}…{/b}` and `{a}…{/a}` (bold and link). "Lossless" also stays "Lossless" in every language.
 3. For words that change with a number (`clips.count`), give every form your language has. English has `one` and `other`; [this table](https://cldr.unicode.org/index/cldr-spec/plural-rules) lists the forms per language.
 4. Add `<script src="lang/xx.js"></script>` to `index.html`, next to the other languages.
 5. Run `node test-lang.js`. It reports missing texts and wrong placeholders. Then open `index.html` and pick your language to see it.

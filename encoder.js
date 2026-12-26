@@ -68,6 +68,7 @@
     return !!(await encoderConfig(1280, 960, 8e6));
   }
 
+  const codecOf = (sps) => 'avc1.' + [1, 2, 3].map((i) => sps[i].toString(16).padStart(2, '0')).join('');
   const annexB = (nals) => {
     const out = new Uint8Array(nals.reduce((s, n) => s + 4 + n.length, 0));
     let o = 0;
@@ -137,8 +138,7 @@
       },
       error: fail,
     });
-    const sps = clips[0].sps;
-    dec.configure({ codec: 'avc1.' + [1, 2, 3].map((i) => sps[i].toString(16).padStart(2, '0')).join('') });
+    dec.configure({ codec: codecOf(clips[0].sps) });
     dec.addEventListener('dequeue', nudge);
     if (signal) signal.addEventListener('abort', nudge);
     const busy = () => dec.decodeQueueSize > 8 || outs.some((o) => o.enc.encodeQueueSize > 8);
@@ -162,7 +162,33 @@
     });
   }
 
-  const api = { OVERLAYS, layout, masks, drawFrame, outputs, retime, supported, encode };
+  // First picture of a recording as a small JPEG data: URL, for the list. Front camera only, or the whole
+  // picture if it isn't the known 2x2 layout. head: the start of the file, unpacked. Null if it can't be decoded.
+  async function thumbnail(head) {
+    if (typeof VideoDecoder === 'undefined') return null;
+    let dec = null;
+    try {
+      const clip = L.parse(head), au = clip.aus.find((a) => a.key);
+      const canvas = document.createElement('canvas');
+      canvas.width = 208; canvas.height = 156;
+      let url = null;
+      dec = new VideoDecoder({
+        output: (frame) => {
+          const quad = frame.displayWidth === 1280 && frame.displayHeight === 960;
+          canvas.getContext('2d').drawImage(frame, 0, 0, quad ? 640 : frame.displayWidth, quad ? 480 : frame.displayHeight, 0, 0, 208, 156);
+          frame.close();
+          url = canvas.toDataURL('image/jpeg', 0.75);
+        },
+        error: () => {},
+      });
+      dec.configure({ codec: codecOf(clip.sps) });
+      dec.decode(new EncodedVideoChunk({ type: 'key', timestamp: 0, data: annexB(au.nals) }));
+      await Promise.race([dec.flush(), new Promise((r) => setTimeout(r, 3000))]);
+      return url;
+    } catch (e) { return null; } finally { if (dec && dec.state !== 'closed') dec.close(); }
+  }
+
+  const api = { OVERLAYS, layout, masks, drawFrame, outputs, retime, supported, encode, thumbnail };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LeapEncoder = api;
 })(this);

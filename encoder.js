@@ -34,11 +34,22 @@
     return out;
   }
 
+  // Copies one 640x480 camera. Clips and shifts the whole frame instead of giving drawImage a source
+  // rectangle: WebKit ignores that rectangle for a VideoFrame, so the hidden text ended up beside its box.
+  function drawPart(ctx, frame, sx, sy, dx, dy) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(dx, dy, 640, 480);
+    ctx.clip();
+    ctx.drawImage(frame, dx - sx, dy - sy);
+    ctx.restore();
+  }
+
   // Draws one recorded frame (VideoFrame or <video>) in the output layout, with the black boxes on top.
   function drawFrame(ctx, lay, boxes, frame) {
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, lay.width, lay.height);
-    for (const t of lay.tiles) ctx.drawImage(frame, t.sx, t.sy, 640, 480, t.dx, t.dy, 640, 480);
+    for (const t of lay.tiles) drawPart(ctx, frame, t.sx, t.sy, t.dx, t.dy);
     for (const m of boxes) ctx.fillRect(m.x, m.y, m.w, m.h);
   }
 
@@ -175,7 +186,8 @@
       dec = new VideoDecoder({
         output: (frame) => {
           const quad = frame.displayWidth === 1280 && frame.displayHeight === 960;
-          canvas.getContext('2d').drawImage(frame, 0, 0, quad ? 640 : frame.displayWidth, quad ? 480 : frame.displayHeight, 0, 0, 208, 156);
+          // Twice the size shows only the front camera; a source rectangle doesn't work in WebKit (see drawPart).
+          canvas.getContext('2d').drawImage(frame, 0, 0, quad ? 416 : 208, quad ? 312 : 156);
           frame.close();
           url = canvas.toDataURL('image/jpeg', 0.75);
         },

@@ -115,6 +115,11 @@ const sideDate = E.masks(E.layout(['rear', 'left']), { date: true })[0];
 assert.strictEqual(sideDate.x, 1014 - 640, 'rear is first tile, date box follows it');
 assert.deepStrictEqual(E.outputs({ cams: ['rear', 'front'], separate: true }), [{ cams: ['front'], suffix: ' front' }, { cams: ['rear'], suffix: ' rear' }]);
 assert.deepStrictEqual(E.outputs({ cams: ['rear', 'front'], separate: false }), [{ cams: ['rear', 'front'], suffix: '' }]);
+// Cameras are copied without a source rectangle: WebKit ignores it for a VideoFrame, which left the VIN readable.
+const calls = [];
+const ctx = { save() {}, restore() {}, beginPath() {}, clip() {}, fillRect() {}, rect: (...r) => calls.push(r), drawImage: (_, ...r) => calls.push(r) };
+E.drawFrame(ctx, E.layout(['front', 'right']), [], {});
+assert.deepStrictEqual(calls, [[0, 0, 640, 480], [0, 0], [640, 0, 640, 480], [0, -480]]);
 console.log('OK layout');
 
 // Re-encoded frames carry no car timestamps; retime puts the source times back.

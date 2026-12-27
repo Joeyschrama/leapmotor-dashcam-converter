@@ -1,0 +1,49 @@
+name: Badges
+
+# Redraws the README badges and stores them on the separate "badges" branch.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/badges.json', '.github/workflows/badges.yml', 'tools/badges.mjs']
+  watch:
+    types: [started]
+  release:
+    types: [published, edited, deleted]
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: badges
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Draw
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/badges.mjs "$RUNNER_TEMP/badges"
+
+      - name: Publish when something changed
+        run: |
+          if git fetch --depth 1 origin badges; then
+            git switch -c badges FETCH_HEAD
+          else
+            git switch --orphan badges
+          fi
+          cp "$RUNNER_TEMP"/badges/*.svg .
+          git add -- *.svg
+          if git diff --cached --quiet; then
+            echo "Nothing changed"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update badges"
+          git push origin badges

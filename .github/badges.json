@@ -1,0 +1,11 @@
+{
+  "labelColor": "#1f2937",
+  "badges": [
+    { "file": "release", "label": "release", "metric": "release", "color": "#2563eb" },
+    { "file": "stars", "label": "stars", "metric": "stars", "color": "#f2c14e" },
+    { "file": "install", "label": "install", "value": "none", "color": "#3fb950" },
+    { "file": "uploads", "label": "uploads", "value": "none", "color": "#3fb950" },
+    { "file": "quality", "label": "quality", "value": "lossless", "color": "#60a5fa" },
+    { "file": "license", "label": "license", "value": "MIT", "color": "#2563eb" }
+  ]
+}

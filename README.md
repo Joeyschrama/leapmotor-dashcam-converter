@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/Joeyschrama/leapmotor-dashcam-converter/releases/latest"><img src="https://raw.githubusercontent.com/Joeyschrama/leapmotor-dashcam-converter/badges/release.svg" alt="Latest release"></a>
+  <a href="https://github.com/Joeyschrama/leapmotor-dashcam-converter/releases"><img src="https://raw.githubusercontent.com/Joeyschrama/leapmotor-dashcam-converter/badges/downloads.svg" alt="Number of downloads of the offline copy"></a>
   <a href="https://github.com/Joeyschrama/leapmotor-dashcam-converter/stargazers"><img src="https://raw.githubusercontent.com/Joeyschrama/leapmotor-dashcam-converter/badges/stars.svg" alt="Number of stars"></a>
   <img src="https://raw.githubusercontent.com/Joeyschrama/leapmotor-dashcam-converter/badges/install.svg" alt="No install needed">
   <img src="https://raw.githubusercontent.com/Joeyschrama/leapmotor-dashcam-converter/badges/uploads.svg" alt="Nothing is uploaded">
@@ -73,7 +74,7 @@
 5. **Save** a trip, a single clip, or everything at once (see [Buttons](#buttons)).
 
 > [!TIP]
-> **Offline use:** download this repository (green **Code** button → **Download ZIP**), unzip it and double-click `index.html`.
+> **Offline use:** download [the offline copy](https://github.com/Joeyschrama/leapmotor-dashcam-converter/releases/latest/download/leapmotor-dashcam-converter-offline.zip), unzip it and double-click `index.html`.
 
 ## Lossless and Edit
 

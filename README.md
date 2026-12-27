@@ -10,10 +10,12 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/install-none-brightgreen" alt="No install needed">
-  <img src="https://img.shields.io/badge/uploads-none-brightgreen" alt="Nothing is uploaded">
-  <img src="https://img.shields.io/badge/quality-lossless-blue" alt="Lossless">
-  <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license">
+  <a href="https://github.com/Joeyschrama/leapmotor-dashcam-converter/releases/latest"><img src="https://raw.githubusercontent.com/Joeyschrama/leapmotor-dashcam-converter/badges/release.svg" alt="Latest release"></a>
+  <a href="https://github.com/Joeyschrama/leapmotor-dashcam-converter/stargazers"><img src="https://raw.githubusercontent.com/Joeyschrama/leapmotor-dashcam-converter/badges/stars.svg" alt="Number of stars"></a>
+  <img src="https://raw.githubusercontent.com/Joeyschrama/leapmotor-dashcam-converter/badges/install.svg" alt="No install needed">
+  <img src="https://raw.githubusercontent.com/Joeyschrama/leapmotor-dashcam-converter/badges/uploads.svg" alt="Nothing is uploaded">
+  <img src="https://raw.githubusercontent.com/Joeyschrama/leapmotor-dashcam-converter/badges/quality.svg" alt="Lossless">
+  <a href="LICENSE"><img src="https://raw.githubusercontent.com/Joeyschrama/leapmotor-dashcam-converter/badges/license.svg" alt="MIT license"></a>
 </p>
 
 <p align="center">
